@@ -26,6 +26,10 @@
  * cmdu*_rm - applies [cmd] to packed-fp128: [r]egister from [m]emory
  * cmdu*_ld - applies [cmd] to packed-fp128: as above (friendly alias)
  *
+ * cmd*x_** - applies [cmd] to SIMD/BASE unsigned integer args, [x] - default
+ * cmd*n_** - applies [cmd] to SIMD/BASE   signed integer args, [n] - negatable
+ * cmd*s_** - applies [cmd] to SIMD/ELEM floating point   args, [s] - scalable
+ *
  * Note, when using fixed-data-size 128/256-bit SIMD subsets simultaneously
  * upper 128-bit halves of full 256-bit SIMD registers may end up undefined.
  * On RISC targets they remain unchanged, while on x86-AVX they are zeroed.
@@ -429,6 +433,196 @@
 
 #define fmsus3ld(XG, XS, MT, DT)                                            \
         fmsus_ld(W(XG), W(XS), W(MT), W(DT))
+
+/**************   packed quad-precision floating-point convert   **************/
+
+/* cvz (D = fp-to-signed-int S)
+ * rounding mode is encoded directly (can be used in FCTRL blocks)
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit signed int range */
+
+#define rnzus_rr(XD, XS)     /* round towards zero */                       \
+        EMITW(0xFC00020A | MXM(REG(XD), 0x01,    REG(XS)))                  \
+        EMITW(0xFC00020A | MXM(RYG(XD), 0x01,    RYG(XS)))
+
+#define rnzus_ld(XD, MS, DS) /* round towards zero */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00020A | MXM(REG(XD), 0x01,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00020A | MXM(RYG(XD), 0x01,    TmmM))
+
+/* cvp (D = fp-to-signed-int S)
+ * rounding mode encoded directly (cannot be used in FCTRL blocks)
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit signed int range */
+
+#define rnpus_rr(XD, XS)     /* round towards +inf */                       \
+        EMITW(0xFC00040A | MXM(REG(XD), 0x01,    REG(XS)))                  \
+        EMITW(0xFC00040A | MXM(RYG(XD), 0x01,    RYG(XS)))
+
+#define rnpus_ld(XD, MS, DS) /* round towards +inf */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00040A | MXM(REG(XD), 0x01,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00040A | MXM(RYG(XD), 0x01,    TmmM))
+
+/* cvm (D = fp-to-signed-int S)
+ * rounding mode encoded directly (cannot be used in FCTRL blocks)
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit signed int range */
+
+#define rnmus_rr(XD, XS)     /* round towards -inf */                       \
+        EMITW(0xFC00060A | MXM(REG(XD), 0x01,    REG(XS)))                  \
+        EMITW(0xFC00060A | MXM(RYG(XD), 0x01,    RYG(XS)))
+
+#define rnmus_ld(XD, MS, DS) /* round towards -inf */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00060A | MXM(REG(XD), 0x01,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00060A | MXM(RYG(XD), 0x01,    TmmM))
+
+/* cvn (D = fp-to-signed-int S)
+ * rounding mode encoded directly (cannot be used in FCTRL blocks)
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit signed int range */
+
+#define rnnus_rr(XD, XS)     /* round towards near */                       \
+        EMITW(0xFC00000A | MXM(REG(XD), 0x01,    REG(XS)))                  \
+        EMITW(0xFC00000A | MXM(RYG(XD), 0x01,    RYG(XS)))
+
+#define rnnus_ld(XD, MS, DS) /* round towards near */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00000A | MXM(REG(XD), 0x01,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00000A | MXM(RYG(XD), 0x01,    TmmM))
+
+/* cvt (D = fp-to-signed-int S)
+ * rounding mode comes from fp control register (set in FCTRL blocks)
+ * NOTE: ROUNDZ is not supported on pre-VSX POWER systems, use cvz
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit signed int range */
+
+#define rndus_rr(XD, XS)                                                    \
+        EMITW(0xFC00060A | MXM(REG(XD), 0x00,    REG(XS)))                  \
+        EMITW(0xFC00060A | MXM(RYG(XD), 0x00,    RYG(XS)))
+
+#define rndus_ld(XD, MS, DS)                                                \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00060A | MXM(REG(XD), 0x00,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00060A | MXM(RYG(XD), 0x00,    TmmM))
+
+/* cvr (D = fp-to-signed-int S)
+ * rounding mode is encoded directly (cannot be used in FCTRL blocks)
+ * NOTE: on targets with full-IEEE SIMD fp-arithmetic the ROUND*_F mode
+ * isn't always taken into account when used within full-IEEE ASM block
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit signed int range */
+
+#define rnrus_rr(XD, XS, mode)                                              \
+        EMITW(0xFC00000A | MXM(REG(XD), 0x01,    REG(XS)) |                 \
+        (RT_SIMD_MODE_##mode&3) << 9)                                       \
+        EMITW(0xFC00000A | MXM(RYG(XD), 0x01,    RYG(XS)) |                 \
+        (RT_SIMD_MODE_##mode&3) << 9)
+
+/* cuz (D = fp-to-unsigned-int S)
+ * rounding mode is encoded directly (can be used in FCTRL blocks)
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit unsigned int range */
+
+#define ruzus_rr(XD, XS)     /* round towards zero */                       \
+        EMITW(0xFC00020A | MXM(REG(XD), 0x01,    REG(XS)))                  \
+        EMITW(0xFC00020A | MXM(RYG(XD), 0x01,    RYG(XS)))
+
+#define ruzus_ld(XD, MS, DS) /* round towards zero */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00020A | MXM(REG(XD), 0x01,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00020A | MXM(RYG(XD), 0x01,    TmmM))
+
+/* cup (D = fp-to-unsigned-int S)
+ * rounding mode encoded directly (cannot be used in FCTRL blocks)
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit unsigned int range */
+
+#define rupus_rr(XD, XS)     /* round towards +inf */                       \
+        EMITW(0xFC00040A | MXM(REG(XD), 0x01,    REG(XS)))                  \
+        EMITW(0xFC00040A | MXM(RYG(XD), 0x01,    RYG(XS)))
+
+#define rupus_ld(XD, MS, DS) /* round towards +inf */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00040A | MXM(REG(XD), 0x01,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00040A | MXM(RYG(XD), 0x01,    TmmM))
+
+/* cum (D = fp-to-unsigned-int S)
+ * rounding mode encoded directly (cannot be used in FCTRL blocks)
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit unsigned int range */
+
+#define rumus_rr(XD, XS)     /* round towards -inf */                       \
+        EMITW(0xFC00060A | MXM(REG(XD), 0x01,    REG(XS)))                  \
+        EMITW(0xFC00060A | MXM(RYG(XD), 0x01,    RYG(XS)))
+
+#define rumus_ld(XD, MS, DS) /* round towards -inf */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00060A | MXM(REG(XD), 0x01,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00060A | MXM(RYG(XD), 0x01,    TmmM))
+
+/* cun (D = fp-to-unsigned-int S)
+ * rounding mode encoded directly (cannot be used in FCTRL blocks)
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit unsigned int range */
+
+#define runus_rr(XD, XS)     /* round towards near */                       \
+        EMITW(0xFC00000A | MXM(REG(XD), 0x01,    REG(XS)))                  \
+        EMITW(0xFC00000A | MXM(RYG(XD), 0x01,    RYG(XS)))
+
+#define runus_ld(XD, MS, DS) /* round towards near */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00000A | MXM(REG(XD), 0x01,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00000A | MXM(RYG(XD), 0x01,    TmmM))
+
+/* cut (D = fp-to-unsigned-int S)
+ * rounding mode comes from fp control register (set in FCTRL blocks)
+ * NOTE: ROUNDZ is not supported on pre-VSX POWER systems, use cuz
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit unsigned int range */
+
+#define rudus_rr(XD, XS)                                                    \
+        EMITW(0xFC00060A | MXM(REG(XD), 0x00,    REG(XS)))                  \
+        EMITW(0xFC00060A | MXM(RYG(XD), 0x00,    RYG(XS)))
+
+#define rudus_ld(XD, MS, DS)                                                \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00060A | MXM(REG(XD), 0x00,    TmmM))                     \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VYL(DS), B4(DS), L2(DS)))  \
+        EMITW(0xFC00060A | MXM(RYG(XD), 0x00,    TmmM))
+
+/* cur (D = fp-to-unsigned-int S)
+ * rounding mode is encoded directly (cannot be used in FCTRL blocks)
+ * NOTE: on targets with full-IEEE SIMD fp-arithmetic the ROUND*_F mode
+ * isn't always taken into account when used within full-IEEE ASM block
+ * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
+ * round instructions are only accurate within 128-bit unsigned int range */
+
+#define rurus_rr(XD, XS, mode)                                              \
+        EMITW(0xFC00000A | MXM(REG(XD), 0x01,    REG(XS)) |                 \
+        (RT_SIMD_MODE_##mode&3) << 9)                                       \
+        EMITW(0xFC00000A | MXM(RYG(XD), 0x01,    RYG(XS)) |                 \
+        (RT_SIMD_MODE_##mode&3) << 9)
 
 /*************   packed quad-precision integer arithmetic/shifts   ************/
 
