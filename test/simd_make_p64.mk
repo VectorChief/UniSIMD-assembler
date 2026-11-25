@@ -13,6 +13,9 @@ LIB_LIST =                              \
 
 build: build_p9 build_le build_be
 
+build_le: build_p8
+build_be: build_p7
+
 strip:
 	powerpc64le-linux-gnu-strip simd_test.p64???L*
 	powerpc64-linux-gnu-strip simd_test.p64???B*
@@ -21,8 +24,10 @@ clean:
 	rm simd_test.p64*
 
 
+# Use RT_P64=10 for POWER10 fp128 extra ops, along with -mcpu=power10, use LpX
 # using -mcpu=power8 for power9 targets is a workaround for QEMU 6.2.0 bug
 # https://bugs.launchpad.net/ubuntu/+source/qemu/+bug/2011832
+
 
 build_p9: simd_test_p64_32Lp9 simd_test_p64_64Lp9 \
           simd_test_p64f32Lp9 simd_test_p64f64Lp9
@@ -52,35 +57,35 @@ simd_test_p64f64Lp9:
         ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64f64Lp9
 
 
-build_pX: simd_test_p64_32LpX simd_test_p64_64LpX \
-          simd_test_p64f32LpX simd_test_p64f64LpX
+build_pW: simd_test_p64_32LpW simd_test_p64_64LpW \
+          simd_test_p64f32LpW simd_test_p64f64LpW
 
-simd_test_p64_32LpX:
+simd_test_p64_32LpW:
 	powerpc64le-linux-gnu-g++ -O0 -g -static \
         -DRT_LINUX -DRT_P64 -DRT_256=8 -DRT_DEBUG=0 \
         -DRT_POINTER=64 -DRT_ADDRESS=32 -DRT_ELEMENT=32 -DRT_ENDIAN=0 \
-        ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64_32LpX
+        ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64_32LpW
 
-simd_test_p64_64LpX:
+simd_test_p64_64LpW:
 	powerpc64le-linux-gnu-g++ -O0 -g -static \
         -DRT_LINUX -DRT_P64 -DRT_256=8 -DRT_DEBUG=0 \
         -DRT_POINTER=64 -DRT_ADDRESS=32 -DRT_ELEMENT=64 -DRT_ENDIAN=0 \
-        ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64_64LpX
+        ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64_64LpW
 
-simd_test_p64f32LpX:
+simd_test_p64f32LpW:
 	powerpc64le-linux-gnu-g++ -O0 -g -static \
         -DRT_LINUX -DRT_P64 -DRT_512=2 -DRT_DEBUG=0 \
         -DRT_POINTER=64 -DRT_ADDRESS=64 -DRT_ELEMENT=32 -DRT_ENDIAN=0 \
-        ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64f32LpX
+        ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64f32LpW
 
-simd_test_p64f64LpX:
+simd_test_p64f64LpW:
 	powerpc64le-linux-gnu-g++ -O0 -g -static \
         -DRT_LINUX -DRT_P64 -DRT_512=2 -DRT_DEBUG=0 \
         -DRT_POINTER=64 -DRT_ADDRESS=64 -DRT_ELEMENT=64 -DRT_ENDIAN=0 \
-        ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64f64LpX
+        ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64f64LpW
 
 
-build_le: simd_test_p64_32Lp8 simd_test_p64_64Lp8 \
+build_p8: simd_test_p64_32Lp8 simd_test_p64_64Lp8 \
           simd_test_p64f32Lp8 simd_test_p64f64Lp8
 
 simd_test_p64_32Lp8:
@@ -108,7 +113,7 @@ simd_test_p64f64Lp8:
         ${INC_PATH} ${SRC_LIST} ${LIB_PATH} ${LIB_LIST} -o simd_test.p64f64Lp8
 
 
-build_be: simd_test_p64_32Bp7 simd_test_p64_64Bp7 \
+build_p7: simd_test_p64_32Bp7 simd_test_p64_64Bp7 \
           simd_test_p64f32Bp7 simd_test_p64f64Bp7
 
 simd_test_p64_32Bp7:
@@ -157,10 +162,10 @@ simd_test_p64f64Bp7:
 # qemu-ppc64le -cpu POWER9 simd_test.p64_64Lp9 -c 1
 # qemu-ppc64le -cpu POWER9 simd_test.p64f32Lp9 -c 1
 # qemu-ppc64le -cpu POWER9 simd_test.p64f64Lp9 -c 1
-# qemu-ppc64le -cpu POWER9 simd_test.p64_32LpX -c 1
-# qemu-ppc64le -cpu POWER9 simd_test.p64_64LpX -c 1
-# qemu-ppc64le -cpu POWER9 simd_test.p64f32LpX -c 1
-# qemu-ppc64le -cpu POWER9 simd_test.p64f64LpX -c 1
+# qemu-ppc64le -cpu POWER9 simd_test.p64_32LpW -c 1
+# qemu-ppc64le -cpu POWER9 simd_test.p64_64LpW -c 1
+# qemu-ppc64le -cpu POWER9 simd_test.p64f32LpW -c 1
+# qemu-ppc64le -cpu POWER9 simd_test.p64f64LpW -c 1
 # qemu-ppc64le -cpu POWER8 simd_test.p64_32Lp8 -c 1 (use POWER9 on Ubuntu 22.04)
 # qemu-ppc64le -cpu POWER8 simd_test.p64_64Lp8 -c 1 (use POWER9 on Ubuntu 22.04)
 # qemu-ppc64le -cpu POWER8 simd_test.p64f32Lp8 -c 1 (use POWER9 on Ubuntu 22.04)

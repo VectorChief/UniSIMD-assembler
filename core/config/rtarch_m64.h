@@ -200,30 +200,16 @@
         AUW(EMPTY,    VAL(IT), REG(RD), EMPTY,   EMPTY,   EMPTY2, G3(IT))   \
         EMITW(0x24000000 | REG(RD)<<21 | REG(RD)<<16 | ((VAL(IS)>>31)&1))   \
         EMITW(0x0000003C | MRM(REG(RD), 0x00,    REG(RD)))                  \
-        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (-0x08 & 0xFFFF))  \
-        EMITW(0xFC000000 | MRM(0x00,    SPxx,    TIxx))                     \
-        AUW(EMPTY,    VAL(IS), TIxx,    EMPTY,   EMPTY,   EMPTY2, G1(IS))   \
-        EMITW(0x00000000 | MIM(REG(RD), REG(RD), VAL(IS), T1(IS), M1(IS)) | \
-        (M(TP1(IS) == 0) & 0x64000000) | (M(TP1(IS) != 0) & 0x0000002D))    \
-        EMITW(0xDC000000 | MRM(0x00,    SPxx,    TIxx))                     \
-        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (+0x08 & 0xFFFF))
+        AUW(EMPTY,    VAL(IS), TUxx,    EMPTY,   EMPTY,   EMPTY2, G3(IS))   \
+        EMITW(0x0000002D | MRM(REG(RD), REG(RD), TUxx))
 
 #define movzx_mj(MD, DD, IT, IS) /* IT - upper 32-bit, IS - lower 32-bit */ \
-        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (-0x08 & 0xFFFF))  \
-        EMITW(0xFC000000 | MRM(0x00,    SPxx,    TMxx))                     \
-        AUW(EMPTY,    VAL(IT), TMxx,    EMPTY,   EMPTY,   EMPTY2, G3(IT))   \
-        EMITW(0x24000000 | TMxx<<21 | TMxx<<16 | ((VAL(IS)>>31)&1))         \
-        EMITW(0x0000003C | MRM(TMxx,    0x00,    TMxx))                     \
-        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (-0x08 & 0xFFFF))  \
-        EMITW(0xFC000000 | MRM(0x00,    SPxx,    TIxx))                     \
-        AUW(SIB(MD),  VAL(IS), TIxx,    MOD(MD), VAL(DD), A1(DD), G1(IS))   \
-        EMITW(0x00000000 | MIM(TMxx,    TMxx,    VAL(IS), T1(IS), M1(IS)) | \
-        (M(TP1(IS) == 0) & 0x64000000) | (M(TP1(IS) != 0) & 0x0000002D))    \
-        EMITW(0xFC000000 | MDM(TMxx,    MOD(MD), VAL(DD), B3(DD), P1(DD)))  \
-        EMITW(0xDC000000 | MRM(0x00,    SPxx,    TIxx))                     \
-        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (+0x08 & 0xFFFF))  \
-        EMITW(0xDC000000 | MRM(0x00,    SPxx,    TMxx))                     \
-        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (+0x08 & 0xFFFF))
+        AUW(EMPTY,    VAL(IT), TUxx,    EMPTY,   EMPTY,   EMPTY2, G3(IT))   \
+        EMITW(0x24000000 | TUxx<<21 | TUxx<<16 | ((VAL(IS)>>31)&1))         \
+        EMITW(0x0000003C | MRM(TUxx,    0x00,    TUxx))                     \
+        AUW(SIB(MD),  VAL(IS), TVxx,    MOD(MD), VAL(DD), A1(DD), G3(IS))   \
+        EMITW(0x0000002D | MRM(TVxx,    TVxx,    TUxx))                     \
+        EMITW(0xFC000000 | MDM(TVxx,    MOD(MD), VAL(DD), B3(DD), P1(DD)))
 
 /* and (G = G & S)
  * set-flags: undefined (*_*), yes (*Z*) */
@@ -1654,8 +1640,8 @@
         EMITW(0xDC000000 | MRM(0x00,    SPxx,    REG(RD)))                  \
         EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (+0x08 & 0xFFFF))
 
-#define stack_sa()   /* save all, [Reax - RegE] + 8 temps, 22 regs total */ \
-        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (-0xB0 & 0xFFFF))  \
+#define stack_sa()  /* save all, [Reax - RegE] + 10 temps, 24 regs total */ \
+        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (-0xC0 & 0xFFFF))  \
         EMITW(0xFC000000 | MRM(0x00,    SPxx,    TEax) | (+0x00 & 0xFFFF))  \
         EMITW(0xFC000000 | MRM(0x00,    SPxx,    TEcx) | (+0x08 & 0xFFFF))  \
         EMITW(0xFC000000 | MRM(0x00,    SPxx,    TEdx) | (+0x10 & 0xFFFF))  \
@@ -1677,9 +1663,13 @@
         EMITW(0xFC000000 | MRM(0x00,    SPxx,    TNxx) | (+0x90 & 0xFFFF))  \
         EMITW(0xFC000000 | MRM(0x00,    SPxx,    TAxx) | (+0x98 & 0xFFFF))  \
         EMITW(0xFC000000 | MRM(0x00,    SPxx,    TCxx) | (+0xA0 & 0xFFFF))  \
-        EMITW(0xFC000000 | MRM(0x00,    SPxx,    TExx) | (+0xA8 & 0xFFFF))
+        EMITW(0xFC000000 | MRM(0x00,    SPxx,    TExx) | (+0xA8 & 0xFFFF))  \
+        EMITW(0xFC000000 | MRM(0x00,    SPxx,    TUxx) | (+0xB0 & 0xFFFF))  \
+        EMITW(0xFC000000 | MRM(0x00,    SPxx,    TVxx) | (+0xB8 & 0xFFFF))
 
-#define stack_la()   /* load all, 8 temps + [RegE - Reax], 22 regs total */ \
+#define stack_la()  /* load all, 10 temps + [RegE - Reax], 24 regs total */ \
+        EMITW(0xDC000000 | MRM(0x00,    SPxx,    TVxx) | (+0xB8 & 0xFFFF))  \
+        EMITW(0xDC000000 | MRM(0x00,    SPxx,    TUxx) | (+0xB0 & 0xFFFF))  \
         EMITW(0xDC000000 | MRM(0x00,    SPxx,    TExx) | (+0xA8 & 0xFFFF))  \
         EMITW(0xDC000000 | MRM(0x00,    SPxx,    TCxx) | (+0xA0 & 0xFFFF))  \
         EMITW(0xDC000000 | MRM(0x00,    SPxx,    TAxx) | (+0x98 & 0xFFFF))  \
@@ -1702,7 +1692,7 @@
         EMITW(0xDC000000 | MRM(0x00,    SPxx,    TEdx) | (+0x10 & 0xFFFF))  \
         EMITW(0xDC000000 | MRM(0x00,    SPxx,    TEcx) | (+0x08 & 0xFFFF))  \
         EMITW(0xDC000000 | MRM(0x00,    SPxx,    TEax) | (+0x00 & 0xFFFF))  \
-        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (+0xB0 & 0xFFFF))
+        EMITW(0x64000000 | MRM(0x00,    SPxx,    SPxx) | (+0xC0 & 0xFFFF))
 
 /******************************************************************************/
 /********************************   INTERNAL   ********************************/

@@ -387,6 +387,162 @@
 #define fmsvs3ld(XG, XS, MT, DT)                                            \
         fmsvs_ld(W(XG), W(XS), W(MT), W(DT))
 
+/**************   scalar quad-precision floating-point compare   **************/
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+/* min (G = G < S ? G : S), (D = S < T ? S : T) if (#D != #T) */
+
+#define minvs_rr(XG, XS)                                                    \
+        minvs3rr(W(XG), W(XG), W(XS))
+
+#define minvs_ld(XG, MS, DS)                                                \
+        minvs3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define minvs3rr(XD, XS, XT)                                                \
+        EMITW(0xFC0005C8 | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define minvs3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0xFC0005C8 | MXM(REG(XD), REG(XS), TmmM))
+
+/* max (G = G > S ? G : S), (D = S > T ? S : T) if (#D != #T) */
+
+#define maxvs_rr(XG, XS)                                                    \
+        maxvs3rr(W(XG), W(XG), W(XS))
+
+#define maxvs_ld(XG, MS, DS)                                                \
+        maxvs3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define maxvs3rr(XD, XS, XT)                                                \
+        EMITW(0xFC000548 | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define maxvs3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0xFC000548 | MXM(REG(XD), REG(XS), TmmM))
+
+/* ceq (G = G == S ? -1 : 0), (D = S == T ? -1 : 0) if (#D != #T) */
+
+#define ceqvs_rr(XG, XS)                                                    \
+        ceqvs3rr(W(XG), W(XG), W(XS))
+
+#define ceqvs_ld(XG, MS, DS)                                                \
+        ceqvs3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define ceqvs3rr(XD, XS, XT)                                                \
+        EMITW(0xFC000088 | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define ceqvs3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0xFC000088 | MXM(REG(XD), REG(XS), TmmM))
+
+/* cne (G = G != S ? -1 : 0), (D = S != T ? -1 : 0) if (#D != #T) */
+
+#define cnevs_rr(XG, XS)                                                    \
+        cnevs3rr(W(XG), W(XG), W(XS))
+
+#define cnevs_ld(XG, MS, DS)                                                \
+        cnevs3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cnevs3rr(XD, XS, XT)                                                \
+        EMITW(0xFC000088 | MXM(REG(XD), REG(XS), REG(XT)))                  \
+        EMITW(0xF0000517 | MXM(REG(XD), REG(XD), REG(XD)))
+
+#define cnevs3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0xFC000088 | MXM(REG(XD), REG(XS), TmmM))                     \
+        EMITW(0xF0000517 | MXM(REG(XD), REG(XD), REG(XD)))
+
+/* clt (G = G < S ? -1 : 0), (D = S < T ? -1 : 0) if (#D != #T) */
+
+#define cltvs_rr(XG, XS)                                                    \
+        cltvs3rr(W(XG), W(XG), W(XS))
+
+#define cltvs_ld(XG, MS, DS)                                                \
+        cltvs3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cltvs3rr(XD, XS, XT)                                                \
+        EMITW(0xFC0001C8 | MXM(REG(XD), REG(XT), REG(XS)))
+
+#define cltvs3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0xFC0001C8 | MXM(REG(XD), TmmM,    REG(XS)))
+
+/* cle (G = G <= S ? -1 : 0), (D = S <= T ? -1 : 0) if (#D != #T) */
+
+#define clevs_rr(XG, XS)                                                    \
+        clevs3rr(W(XG), W(XG), W(XS))
+
+#define clevs_ld(XG, MS, DS)                                                \
+        clevs3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define clevs3rr(XD, XS, XT)                                                \
+        EMITW(0xFC000188 | MXM(REG(XD), REG(XT), REG(XS)))
+
+#define clevs3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0xFC000188 | MXM(REG(XD), TmmM,    REG(XS)))
+
+/* cgt (G = G > S ? -1 : 0), (D = S > T ? -1 : 0) if (#D != #T) */
+
+#define cgtvs_rr(XG, XS)                                                    \
+        cgtvs3rr(W(XG), W(XG), W(XS))
+
+#define cgtvs_ld(XG, MS, DS)                                                \
+        cgtvs3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cgtvs3rr(XD, XS, XT)                                                \
+        EMITW(0xFC0001C8 | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define cgtvs3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0xFC0001C8 | MXM(REG(XD), REG(XS), TmmM))
+
+/* cge (G = G >= S ? -1 : 0), (D = S >= T ? -1 : 0) if (#D != #T) */
+
+#define cgevs_rr(XG, XS)                                                    \
+        cgevs3rr(W(XG), W(XG), W(XS))
+
+#define cgevs_ld(XG, MS, DS)                                                \
+        cgevs3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cgevs3rr(XD, XS, XT)                                                \
+        EMITW(0xFC000188 | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define cgevs3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0xFC000188 | MXM(REG(XD), REG(XS), TmmM))
+
+#endif /* RT_P64 >= 10 */
+
+/* mkj (jump to lb) if (S satisfies mask condition) */
+
+#define RT_SIMD_MASK_NONE00_128  MN00_128   /* none satisfy the condition */
+#define RT_SIMD_MASK_FULL00_128  MF00_128   /*  all satisfy the condition */
+
+/* #define S0(mask)    S1(mask)            (defined in 32_128-bit header) */
+/* #define S1(mask)    S##mask             (defined in 32_128-bit header) */
+
+#define SMN00_128(xs, lb) /* not portable, do not use outside */            \
+        ASM_BEG ASM_OP2(beq, cr6, lb) ASM_END
+
+#define SMF00_128(xs, lb) /* not portable, do not use outside */            \
+        ASM_BEG ASM_OP2(blt, cr6, lb) ASM_END
+
+#define mkjvx_rx(XS, mask, lb)   /* destroys Reax, if S == mask jump lb */  \
+        EMITW(0x1000038C | MXM(TmmQ,    0x1F,    0x00))                     \
+        EMITW(0x100004C7 | MXM(REG(XS), REG(XS), TmmQ))                     \
+        AUW(EMPTY, EMPTY, EMPTY, EMPTY, lb,                                 \
+        S0(RT_SIMD_MASK_##mask##00_128), EMPTY2)
+
 /**************   scalar quad-precision floating-point convert   **************/
 
 /* cvz (D = fp-to-signed-int S)
@@ -402,6 +558,18 @@
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00020A | MXM(REG(XD), 0x01,    TmmM))
 
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cvzvs_rr(XD, XS)     /* round towards zero */                       \
+        EMITW(0xFC000688 | MXM(REG(XD), 0x08,    REG(XS)))
+
+#define cvzvs_ld(XD, MS, DS) /* round towards zero */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
+        EMITW(0xFC000688 | MXM(REG(XD), 0x08,    TmmM))
+
+#endif /* RT_P64 >= 10 */
+
 /* cvp (D = fp-to-signed-int S)
  * rounding mode encoded directly (cannot be used in FCTRL blocks)
  * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
@@ -414,6 +582,18 @@
         AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C2(DS), EMPTY2)   \
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00040A | MXM(REG(XD), 0x01,    TmmM))
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cvpvs_rr(XD, XS)     /* round towards +inf */                       \
+        rnpvs_rr(W(XD), W(XS))                                              \
+        cvzvs_rr(W(XD), W(XD))
+
+#define cvpvs_ld(XD, MS, DS) /* round towards +inf */                       \
+        rnpvs_ld(W(XD), W(MS), W(DS))                                       \
+        cvzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
 
 /* cvm (D = fp-to-signed-int S)
  * rounding mode encoded directly (cannot be used in FCTRL blocks)
@@ -428,6 +608,18 @@
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00060A | MXM(REG(XD), 0x01,    TmmM))
 
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cvmvs_rr(XD, XS)     /* round towards -inf */                       \
+        rnmvs_rr(W(XD), W(XS))                                              \
+        cvzvs_rr(W(XD), W(XD))
+
+#define cvmvs_ld(XD, MS, DS) /* round towards -inf */                       \
+        rnmvs_ld(W(XD), W(MS), W(DS))                                       \
+        cvzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
+
 /* cvn (D = fp-to-signed-int S)
  * rounding mode encoded directly (cannot be used in FCTRL blocks)
  * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
@@ -440,6 +632,18 @@
         AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C2(DS), EMPTY2)   \
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00000A | MXM(REG(XD), 0x01,    TmmM))
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cvnvs_rr(XD, XS)     /* round towards near */                       \
+        rnnvs_rr(W(XD), W(XS))                                              \
+        cvzvs_rr(W(XD), W(XD))
+
+#define cvnvs_ld(XD, MS, DS) /* round towards near */                       \
+        rnnvs_ld(W(XD), W(MS), W(DS))                                       \
+        cvzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
 
 /* cvt (D = fp-to-signed-int S)
  * rounding mode comes from fp control register (set in FCTRL blocks)
@@ -455,6 +659,18 @@
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00060A | MXM(REG(XD), 0x00,    TmmM))
 
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cvtvs_rr(XD, XS)                                                    \
+        rndvs_rr(W(XD), W(XS))                                              \
+        cvzvs_rr(W(XD), W(XD))
+
+#define cvtvs_ld(XD, MS, DS)                                                \
+        rndvs_ld(W(XD), W(MS), W(DS))                                       \
+        cvzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
+
 /* cvr (D = fp-to-signed-int S)
  * rounding mode is encoded directly (cannot be used in FCTRL blocks)
  * NOTE: on targets with full-IEEE SIMD fp-arithmetic the ROUND*_F mode
@@ -465,6 +681,60 @@
 #define rnrvs_rr(XD, XS, mode)                                              \
         EMITW(0xFC00000A | MXM(REG(XD), 0x01,    REG(XS)) |                 \
         (RT_SIMD_MODE_##mode&3) << 9)
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cvrvs_rr(XD, XS, mode)                                              \
+        rnrvs_rr(W(XD), W(XS), mode)                                        \
+        cvzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+/* cvn (D = signed-int-to-fp S)
+ * rounding mode encoded directly (cannot be used in FCTRL blocks) */
+
+#define cvnvn_rr(XD, XS)     /* round towards near */                       \
+        cvtvn_rr(W(XD), W(XS))
+
+#define cvnvn_ld(XD, MS, DS) /* round towards near */                       \
+        cvtvn_ld(W(XD), W(MS), W(DS))
+
+/* cvt (D = signed-int-to-fp S)
+ * rounding mode comes from fp control register (set in FCTRL blocks)
+ * NOTE: only default ROUNDN is supported on pre-VSX POWER systems */
+
+#define cvtvn_rr(XD, XS)                                                    \
+        EMITW(0xFC000688 | MXM(REG(XD), 0x0B,    REG(XS)))
+
+#define cvtvn_ld(XD, MS, DS)                                                \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
+        EMITW(0xFC000688 | MXM(REG(XD), 0x0B,    TmmM))
+
+/* cvn (D = unsigned-int-to-fp S)
+ * rounding mode encoded directly (cannot be used in FCTRL blocks) */
+
+#define cvnvx_rr(XD, XS)     /* round towards near */                       \
+        cvtvx_rr(W(XD), W(XS))
+
+#define cvnvx_ld(XD, MS, DS) /* round towards near */                       \
+        cvtvx_ld(W(XD), W(MS), W(DS))
+
+/* cvt (D = unsigned-int-to-fp S)
+ * rounding mode comes from fp control register (set in FCTRL blocks)
+ * NOTE: only default ROUNDN is supported on pre-VSX POWER systems */
+
+#define cvtvx_rr(XD, XS)                                                    \
+        EMITW(0xFC000688 | MXM(REG(XD), 0x03,    REG(XS)))
+
+#define cvtvx_ld(XD, MS, DS)                                                \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
+        EMITW(0xFC000688 | MXM(REG(XD), 0x03,    TmmM))
+
+#endif /* RT_P64 >= 10 */
 
 /* cuz (D = fp-to-unsigned-int S)
  * rounding mode is encoded directly (can be used in FCTRL blocks)
@@ -479,6 +749,18 @@
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00020A | MXM(REG(XD), 0x01,    TmmM))
 
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cuzvs_rr(XD, XS)     /* round towards zero */                       \
+        EMITW(0xFC000688 | MXM(REG(XD), 0x00,    REG(XS)))
+
+#define cuzvs_ld(XD, MS, DS) /* round towards zero */                       \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C2(DS), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
+        EMITW(0xFC000688 | MXM(REG(XD), 0x00,    TmmM))
+
+#endif /* RT_P64 >= 10 */
+
 /* cup (D = fp-to-unsigned-int S)
  * rounding mode encoded directly (cannot be used in FCTRL blocks)
  * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
@@ -491,6 +773,18 @@
         AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C2(DS), EMPTY2)   \
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00040A | MXM(REG(XD), 0x01,    TmmM))
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cupvs_rr(XD, XS)     /* round towards +inf */                       \
+        rupvs_rr(W(XD), W(XS))                                              \
+        cuzvs_rr(W(XD), W(XD))
+
+#define cupvs_ld(XD, MS, DS) /* round towards +inf */                       \
+        rupvs_ld(W(XD), W(MS), W(DS))                                       \
+        cuzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
 
 /* cum (D = fp-to-unsigned-int S)
  * rounding mode encoded directly (cannot be used in FCTRL blocks)
@@ -505,6 +799,18 @@
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00060A | MXM(REG(XD), 0x01,    TmmM))
 
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cumvs_rr(XD, XS)     /* round towards -inf */                       \
+        rumvs_rr(W(XD), W(XS))                                              \
+        cuzvs_rr(W(XD), W(XD))
+
+#define cumvs_ld(XD, MS, DS) /* round towards -inf */                       \
+        rumvs_ld(W(XD), W(MS), W(DS))                                       \
+        cuzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
+
 /* cun (D = fp-to-unsigned-int S)
  * rounding mode encoded directly (cannot be used in FCTRL blocks)
  * NOTE: only round instructions are provided here, f128 SIMD fp-to-int
@@ -517,6 +823,18 @@
         AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C2(DS), EMPTY2)   \
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00000A | MXM(REG(XD), 0x01,    TmmM))
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cunvs_rr(XD, XS)     /* round towards near */                       \
+        runvs_rr(W(XD), W(XS))                                              \
+        cuzvs_rr(W(XD), W(XD))
+
+#define cunvs_ld(XD, MS, DS) /* round towards near */                       \
+        runvs_ld(W(XD), W(MS), W(DS))                                       \
+        cuzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
 
 /* cut (D = fp-to-unsigned-int S)
  * rounding mode comes from fp control register (set in FCTRL blocks)
@@ -532,6 +850,18 @@
         EMITW(0x00000000 | MPM(TmmM,    MOD(MS), VAL(DS), B2(DS), P2(DS)))  \
         EMITW(0xFC00060A | MXM(REG(XD), 0x00,    TmmM))
 
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define cutvs_rr(XD, XS)                                                    \
+        rudvs_rr(W(XD), W(XS))                                              \
+        cuzvs_rr(W(XD), W(XD))
+
+#define cutvs_ld(XD, MS, DS)                                                \
+        rudvs_ld(W(XD), W(MS), W(DS))                                       \
+        cuzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
+
 /* cur (D = fp-to-unsigned-int S)
  * rounding mode is encoded directly (cannot be used in FCTRL blocks)
  * NOTE: on targets with full-IEEE SIMD fp-arithmetic the ROUND*_F mode
@@ -542,6 +872,14 @@
 #define rurvs_rr(XD, XS, mode)                                              \
         EMITW(0xFC00000A | MXM(REG(XD), 0x01,    REG(XS)) |                 \
         (RT_SIMD_MODE_##mode&3) << 9)
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+#define curvs_rr(XD, XS, mode)                                              \
+        rurvs_rr(W(XD), W(XS), mode)                                        \
+        cuzvs_rr(W(XD), W(XD))
+
+#endif /* RT_P64 >= 10 */
 
 /*************   scalar quad-precision integer arithmetic/shifts   ************/
 

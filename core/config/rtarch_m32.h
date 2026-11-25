@@ -265,6 +265,9 @@
 #define TCxx    0x16  /* s6 (r22), extra reg for FAST_FCTRL */
 #define TExx    0x17  /* s7 (r23), extra reg for FAST_FCTRL */
 
+#define TUxx    0x1A  /* tA (r26) */
+#define TVxx    0x1B  /* tB (r27) */
+
 #define TLxx    0x18  /* t8 (r24), left  arg for compare */
 #define TRxx    0x19  /* t9 (r25), right arg for compare */
 #define TMxx    0x18  /* t8 (r24) */
