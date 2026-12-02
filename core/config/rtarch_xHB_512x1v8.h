@@ -1711,7 +1711,7 @@
 #define mkjmx_rx(XS, mask, lb)   /* destroys Reax, if S == mask jump lb */  \
         ck1mx_rm(W(XS), Mebp, inf_GPC07)                                    \
         mk1hx_rx(Reax)                                                      \
-        cmpwx_ri(Reax, IW(RT_SIMD_MASK_##mask##16_512))                     \
+        cmpwx_ri(Reax, IW(S0(mask, 16, K)))                                 \
         jeqxx_lb(lb)
 
 #endif /* RT_AWEX1 == 2, 8 */
@@ -3596,6 +3596,15 @@
 
 /* mkj (jump to lb) if (S satisfies mask condition) */
 
+#define RT_SIMD_MASK_NONE00_128  0x00000000 /* none satisfy the condition */
+#define RT_SIMD_MASK_FULL00_128  0x00000000 /*  all satisfy the condition */
+
+#define RT_SIMD_MASK_NONE00_256  0x00000000 /* none satisfy the condition */
+#define RT_SIMD_MASK_FULL00_256  0x00000000 /*  all satisfy the condition */
+
+#define RT_SIMD_MASK_NONE00_512  0x00000000 /* none satisfy the condition */
+#define RT_SIMD_MASK_FULL00_512  0xFFFFFFFF /*  all satisfy the condition */
+
 #define RT_SIMD_MASK_NONE08_512  0x00000000 /* none satisfy the condition */
 #define RT_SIMD_MASK_FULL08_512  0xFFFFFFFF /*  all satisfy the condition */
 
@@ -3606,8 +3615,8 @@
 #define mkjmb_rx(XS, mask, lb)   /* destroys Reax, if S == mask jump lb */  \
         ck1mb_rm(W(XS), Mebp, inf_GPC07)                                    \
         mk1bx_rx(Reax)                                                      \
-        movzx_mj(Mebp, inf_SCR02(0), IW(RT_SIMD_MASK_##mask##08_512),       \
-                                     IW(RT_SIMD_MASK_##mask##08_512))       \
+        movzx_mj(Mebp, inf_SCR02(0), IW(S0(mask, 00, K)),                   \
+                                     IW(S0(mask, 08, K)))                   \
         cmpzx_rm(Reax, Mebp, inf_SCR02(0))                                  \
         jeqxx_lb(lb)
 

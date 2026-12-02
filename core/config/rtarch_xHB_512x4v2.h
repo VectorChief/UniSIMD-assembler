@@ -2645,8 +2645,8 @@
 
 /* mkj (jump to lb) if (S satisfies mask condition) */
 
-#define RT_SIMD_MASK_NONE16_2K8  0x00000000 /* none satisfy the condition */
-#define RT_SIMD_MASK_FULL16_2K8  0xFC00FC00 /*  all satisfy the condition */
+#define RT_SIMD_MASK_NONE16_512  0x00000000 /* none satisfy the condition */
+#define RT_SIMD_MASK_FULL16_512  0xFC00FC00 /*  all satisfy the condition */
 
 #define adpax3rr(XD, XS, XT)     /* not portable, do not use outside */     \
         VEX(RXB(XD), RXB(XT), REN(XS), 1, 1, 2) EMITB(0x01)                 \
@@ -2677,7 +2677,7 @@
         adpax3rr(W(XS), W(XS), W(XS))                                       \
         movrs_st(W(XS), Mebp, inf_SCR02(0))                                 \
         movmx_ld(W(XS), Mebp, inf_SCR01(0))                                 \
-        cmpwx_mi(Mebp, inf_SCR02(0), IW(RT_SIMD_MASK_##mask##16_2K8))       \
+        cmpwx_mi(Mebp, inf_SCR02(0), IW(RT_SIMD_MASK_##mask##16_512))       \
         jeqxx_lb(lb)
 
 #else /* RT_512X4 >= 2 */
@@ -3252,8 +3252,8 @@
 
 /* mkj (jump to lb) if (S satisfies mask condition) */
 
-#define RT_SIMD_MASK_NONE16_2K8  0x00000000 /* none satisfy the condition */
-#define RT_SIMD_MASK_FULL16_2K8  0xFFFFFFFF /*  all satisfy the condition */
+#define RT_SIMD_MASK_NONE16_512  0x00000000 /* none satisfy the condition */
+#define RT_SIMD_MASK_FULL16_512  0xFFFFFFFF /*  all satisfy the condition */
 
 #define mk1hx_rx(RD)         /* not portable, do not use outside */         \
         VEX(RXB(RD),       0,    0x00, 0, 3, 1) EMITB(0x93)                 \
@@ -3267,19 +3267,19 @@
         ck1mx_rm(V(XS), Mebp, inf_GPC07)                                    \
         mk1hx_rx(Reax)                                                      \
         REX(1,             0)                                               \
-        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##16_2K8 & 0x1) << 1)))  \
+        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##16_512 & 0x1) << 1)))  \
         MRM(0x07,       0x03, 0x00)                                         \
         ck1mx_rm(X(XS), Mebp, inf_GPC07)                                    \
         mk1hx_rx(Reax)                                                      \
         REX(1,             0)                                               \
-        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##16_2K8 & 0x1) << 1)))  \
+        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##16_512 & 0x1) << 1)))  \
         MRM(0x07,       0x03, 0x00)                                         \
         ck1mx_rm(Z(XS), Mebp, inf_GPC07)                                    \
         mk1hx_rx(Reax)                                                      \
         REX(0,             1)                                               \
-        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##16_2K8 & 0x1) << 1)))  \
+        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##16_512 & 0x1) << 1)))  \
         MRM(0x00,       0x03, 0x07)                                         \
-        cmpwx_ri(Reax, IW(RT_SIMD_MASK_##mask##16_2K8))                     \
+        cmpwx_ri(Reax, IW(RT_SIMD_MASK_##mask##16_512))                     \
         jeqxx_lb(lb)
 
 #endif /* RT_512X4 >= 2 */
@@ -7502,8 +7502,8 @@
 
 /* mkj (jump to lb) if (S satisfies mask condition) */
 
-#define RT_SIMD_MASK_NONE08_2K8    0x00     /* none satisfy the condition */
-#define RT_SIMD_MASK_FULL08_2K8    0xFF     /*  all satisfy the condition */
+#define RT_SIMD_MASK_NONE08_512    0x00     /* none satisfy the condition */
+#define RT_SIMD_MASK_FULL08_512    0xFF     /*  all satisfy the condition */
 
 #define movov_rr(XD, XS)     /* not portable, do not use outside */         \
         EVX(RXB(XD), RXB(XS),    0x00, K, 0, 1) EMITB(0x28)                 \
@@ -7608,7 +7608,7 @@
         movov_ld(Xmm1, Mebp, inf_SCR01(0x40))                               \
         movov_ld(Xmm2, Mebp, inf_SCR01(0x80))                               \
         movov_ld(Xmm3, Mebp, inf_SCR01(0xC0))                               \
-        cmpwx_ri(Reax, IB(RT_SIMD_MASK_##mask##08_2K8))                     \
+        cmpwx_ri(Reax, IB(RT_SIMD_MASK_##mask##08_512))                     \
         jeqxx_lb(lb)
 
 #else /* RT_512X4 >= 2 */
@@ -8183,8 +8183,8 @@
 
 /* mkj (jump to lb) if (S satisfies mask condition) */
 
-#define RT_SIMD_MASK_NONE08_2K8  0x00000000 /* none satisfy the condition */
-#define RT_SIMD_MASK_FULL08_2K8  0xFFFFFFFF /*  all satisfy the condition */
+#define RT_SIMD_MASK_NONE08_512  0x00000000 /* none satisfy the condition */
+#define RT_SIMD_MASK_FULL08_512  0xFFFFFFFF /*  all satisfy the condition */
 
 #define mk1bx_rx(RD)         /* not portable, do not use outside */         \
         VEW(RXB(RD),       0,    0x00, 0, 3, 1) EMITB(0x93)                 \
@@ -8198,20 +8198,20 @@
         ck1mb_rm(V(XS), Mebp, inf_GPC07)                                    \
         mk1bx_rx(Reax)                                                      \
         REW(1,             0)                                               \
-        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##08_2K8 & 0x1) << 1)))  \
+        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##08_512 & 0x1) << 1)))  \
         MRM(0x07,       0x03, 0x00)                                         \
         ck1mb_rm(X(XS), Mebp, inf_GPC07)                                    \
         mk1bx_rx(Reax)                                                      \
         REW(1,             0)                                               \
-        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##08_2K8 & 0x1) << 1)))  \
+        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##08_512 & 0x1) << 1)))  \
         MRM(0x07,       0x03, 0x00)                                         \
         ck1mb_rm(Z(XS), Mebp, inf_GPC07)                                    \
         mk1bx_rx(Reax)                                                      \
         REW(0,             1)                                               \
-        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##08_2K8 & 0x1) << 1)))  \
+        EMITB(0x03 | (0x08 << ((RT_SIMD_MASK_##mask##08_512 & 0x1) << 1)))  \
         MRM(0x00,       0x03, 0x07)                                         \
-        movzx_mj(Mebp, inf_SCR02(0), IW(RT_SIMD_MASK_##mask##08_2K8),       \
-                                     IW(RT_SIMD_MASK_##mask##08_2K8))       \
+        movzx_mj(Mebp, inf_SCR02(0), IW(RT_SIMD_MASK_##mask##08_512),       \
+                                     IW(RT_SIMD_MASK_##mask##08_512))       \
         cmpzx_rm(Reax, Mebp, inf_SCR02(0))                                  \
         jeqxx_lb(lb)
 

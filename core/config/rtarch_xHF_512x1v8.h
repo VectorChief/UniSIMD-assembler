@@ -121,6 +121,611 @@
 /********************************   EXTERNAL   ********************************/
 /******************************************************************************/
 
+/* preliminary implementation of predicated targets: ARM-SVE and AVX-512 only
+ * for regular (unpredicated) cross-compatible SIMD refer to the next section
+ * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
+
+/* add (G = G + S), (D = S + T) if (#D != #T) */
+
+#define addmsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMX(REG(PS), 0,       RXB(XG), RXB(XS), REN(XG), K,0,1) EMITB(0x58) \
+        MRM(REG(XG), MOD(XS), REG(XS))
+
+#define addmsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+    ADR EMX(REG(PS), 0,       RXB(XG), RXB(MS), REN(XG), K,0,1) EMITB(0x58) \
+        MRM(REG(XG), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define addmsPrr(XG, PS, XS)                                                \
+        addms4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define addmsPld(XG, PS, MS, DS)                                            \
+        addms4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define addms4rr(XD, PS, XS, XT)                                            \
+        EMX(REG(PS), MOD(PS), RXB(XD), RXB(XT), REN(XS), K,0,1) EMITB(0x58) \
+        MRM(REG(XD), MOD(XT), REG(XT))
+
+#define addms4ld(XD, PS, XS, MT, DT)                                        \
+    ADR EMX(REG(PS), MOD(PS), RXB(XD), RXB(MT), REN(XS), K,0,1) EMITB(0x58) \
+        MRM(REG(XD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+/* sub (G = G - S), (D = S - T) if (#D != #T) */
+
+#define submsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMX(REG(PS), 0,       RXB(XG), RXB(XS), REN(XG), K,0,1) EMITB(0x5C) \
+        MRM(REG(XG), MOD(XS), REG(XS))
+
+#define submsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+    ADR EMX(REG(PS), 0,       RXB(XG), RXB(MS), REN(XG), K,0,1) EMITB(0x5C) \
+        MRM(REG(XG), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define submsPrr(XG, PS, XS)                                                \
+        subms4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define submsPld(XG, PS, MS, DS)                                            \
+        subms4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define subms4rr(XD, PS, XS, XT)                                            \
+        EMX(REG(PS), MOD(PS), RXB(XD), RXB(XT), REN(XS), K,0,1) EMITB(0x5C) \
+        MRM(REG(XD), MOD(XT), REG(XT))
+
+#define subms4ld(XD, PS, XS, MT, DT)                                        \
+    ADR EMX(REG(PS), MOD(PS), RXB(XD), RXB(MT), REN(XS), K,0,1) EMITB(0x5C) \
+        MRM(REG(XD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+/* mul (G = G * S), (D = S * T) if (#D != #T) */
+
+#define mulmsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMX(REG(PS), 0,       RXB(XG), RXB(XS), REN(XG), K,0,1) EMITB(0x59) \
+        MRM(REG(XG), MOD(XS), REG(XS))
+
+#define mulmsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+    ADR EMX(REG(PS), 0,       RXB(XG), RXB(MS), REN(XG), K,0,1) EMITB(0x59) \
+        MRM(REG(XG), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define mulmsPrr(XG, PS, XS)                                                \
+        mulms4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define mulmsPld(XG, PS, MS, DS)                                            \
+        mulms4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define mulms4rr(XD, PS, XS, XT)                                            \
+        EMX(REG(PS), MOD(PS), RXB(XD), RXB(XT), REN(XS), K,0,1) EMITB(0x59) \
+        MRM(REG(XD), MOD(XT), REG(XT))
+
+#define mulms4ld(XD, PS, XS, MT, DT)                                        \
+    ADR EMX(REG(PS), MOD(PS), RXB(XD), RXB(MT), REN(XS), K,0,1) EMITB(0x59) \
+        MRM(REG(XD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+/* div (G = G / S), (D = S / T) if (#D != #T) */
+
+#define divmsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMX(REG(PS), 0,       RXB(XG), RXB(XS), REN(XG), K,0,1) EMITB(0x5E) \
+        MRM(REG(XG), MOD(XS), REG(XS))
+
+#define divmsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+    ADR EMX(REG(PS), 0,       RXB(XG), RXB(MS), REN(XG), K,0,1) EMITB(0x5E) \
+        MRM(REG(XG), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define divmsPrr(XG, PS, XS)                                                \
+        divms4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define divmsPld(XG, PS, MS, DS)                                            \
+        divms4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define divms4rr(XD, PS, XS, XT)                                            \
+        EMX(REG(PS), MOD(PS), RXB(XD), RXB(XT), REN(XS), K,0,1) EMITB(0x5E) \
+        MRM(REG(XD), MOD(XT), REG(XT))
+
+#define divms4ld(XD, PS, XS, MT, DT)                                        \
+    ADR EMX(REG(PS), MOD(PS), RXB(XD), RXB(MT), REN(XS), K,0,1) EMITB(0x5E) \
+        MRM(REG(XD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+/* sqr (D = sqrt S) */
+
+#define sqrmsMrr(XD, PS, XS)     /* merging-masking only */                 \
+        EMX(REG(PS), 0,       RXB(XD), RXB(XS),    0x00, K,0,1) EMITB(0x51) \
+        MRM(REG(XD), MOD(XS), REG(XS))
+
+#define sqrmsMld(XD, PS, MS, DS) /* merging-masking only */                 \
+    ADR EMX(REG(PS), 0,       RXB(XD), RXB(MS),    0x00, K,0,1) EMITB(0x51) \
+        MRM(REG(XD), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define sqrmsPrr(XD, PS, XS)                                                \
+        EMX(REG(PS), MOD(PS), RXB(XD), RXB(XS),    0x00, K,0,1) EMITB(0x51) \
+        MRM(REG(XD), MOD(XS), REG(XS))
+
+#define sqrmsPld(XD, PS, MS, DS)                                            \
+    ADR EMX(REG(PS), MOD(PS), RXB(XD), RXB(MS),    0x00, K,0,1) EMITB(0x51) \
+        MRM(REG(XD), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+/* ceq (D = S == T ? 1 : 0) */
+
+#define ceqmsPrr(PD, XS, XT)                                                \
+        EVX(0,       RXB(XT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x00))
+
+#define ceqmsPld(PD, XS, MT, DT)                                            \
+    ADR EVX(0,       RXB(MT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x00))
+
+#define ceqms4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPX(REG(PS), 1,       0,       RXB(XT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x00))
+
+#define ceqms4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPX(REG(PS), 1,       0,       RXB(MT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x00))
+
+/* cne (D = S != T ? 1 : 0) */
+
+#define cnemsPrr(PD, XS, XT)                                                \
+        EVX(0,       RXB(XT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x04))
+
+#define cnemsPld(PD, XS, MT, DT)                                            \
+    ADR EVX(0,       RXB(MT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x04))
+
+#define cnems4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPX(REG(PS), 1,       0,       RXB(XT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x04))
+
+#define cnems4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPX(REG(PS), 1,       0,       RXB(MT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x04))
+
+/* clt (D = S < T ? 1 : 0) */
+
+#define cltmsPrr(PD, XS, XT)                                                \
+        EVX(0,       RXB(XT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x01))
+
+#define cltmsPld(PD, XS, MT, DT)                                            \
+    ADR EVX(0,       RXB(MT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x01))
+
+#define cltms4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPX(REG(PS), 1,       0,       RXB(XT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x01))
+
+#define cltms4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPX(REG(PS), 1,       0,       RXB(MT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x01))
+
+/* cle (D = S <= T ? 1 : 0) */
+
+#define clemsPrr(PD, XS, XT)                                                \
+        EVX(0,       RXB(XT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x02))
+
+#define clemsPld(PD, XS, MT, DT)                                            \
+    ADR EVX(0,       RXB(MT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x02))
+
+#define clems4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPX(REG(PS), 1,       0,       RXB(XT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x02))
+
+#define clems4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPX(REG(PS), 1,       0,       RXB(MT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x02))
+
+/* cgt (D = S > T ? 1 : 0) */
+
+#define cgtmsPrr(PD, XS, XT)                                                \
+        EVX(0,       RXB(XT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x06))
+
+#define cgtmsPld(PD, XS, MT, DT)                                            \
+    ADR EVX(0,       RXB(MT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x06))
+
+#define cgtms4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPX(REG(PS), 1,       0,       RXB(XT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x06))
+
+#define cgtms4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPX(REG(PS), 1,       0,       RXB(MT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x06))
+
+/* cge (D = S >= T ? 1 : 0) */
+
+#define cgemsPrr(PD, XS, XT)                                                \
+        EVX(0,       RXB(XT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x05))
+
+#define cgemsPld(PD, XS, MT, DT)                                            \
+    ADR EVX(0,       RXB(MT), REN(XS), K, 0, 3) EMITB(0xC2)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x05))
+
+#define cgems4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPX(REG(PS), 1,       0,       RXB(XT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x05))
+
+#define cgems4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPX(REG(PS), 1,       0,       RXB(MT), REN(XS), K,0,3) EMITB(0xC2) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x05))
+
+/* mxx (D = mask-from-predicate S), (D = predicate-from-mask S) */
+
+#define mmxmx_rr(XD, PS)                                                    \
+        EVW(RXB(XD),       0,    0x00, K, 2, 2) EMITB(0x28)                 \
+        MRM(REG(XD),    0x03, REG(PS))
+
+#define mxmmx_rr(PD, XS)                                                    \
+        EVW(0,       RXB(XS),    0x00, K, 2, 2) EMITB(0x29)                 \
+        MRM(REG(PD), MOD(XS), REG(XS))
+
+/* mxj (jump to lb) if (S satisfies mask condition) */
+
+#define mkxhx_rx(RD, PS)     /* not portable, do not use outside */         \
+        VEX(RXB(RD),       0,    0x00, 0, 3, 1) EMITB(0x93)                 \
+        MRM(REG(RD),    0x03, REG(PS))
+
+#define mxjmx_rx(PS, mask, lb)   /* destroys Reax, if S == mask jump lb */  \
+        mkxhx_rx(Reax, W(PS))                                               \
+        cmpwx_ri(Reax, IW(S0(mask, 16, K)))                                 \
+        jeqxx_lb(lb)
+
+/* mov (D = S), predicated */
+
+#define mxvmx_rr(XD, PS, XS)     /* merging-masking only */                 \
+        EPW(REG(PS), 0,       RXB(XD), RXB(XS), 0x00, K,3,1) EMITB(0x6F)    \
+        MRM(REG(XD), MOD(XS), REG(XS))
+
+#define mxvmx_ld(XD, PS, MS, DS) /* zeroing-masking only */                 \
+    ADR EPW(REG(PS), 1,       RXB(XD), RXB(MS), 0x00, K,3,1) EMITB(0x6F)    \
+        MRM(REG(XD), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define mxvmx_st(XS, PS, MD, DD) /* merging-masking only */                 \
+    ADR EPW(REG(PS), 0,       RXB(XS), RXB(MD), 0x00, K,3,1) EMITB(0x7F)    \
+        MRM(REG(XS), MOD(MD), REG(MD))                                      \
+        AUX(SIB(MD), CMD(DD), EMPTY)
+
+#define selmx_rr(XD, PS, XS, XT) /* (D = P == 0 ? S : T) */                 \
+        movmx_rr(W(XD), W(XS))                                              \
+        mxvmx_rr(W(XD), W(PS), W(XT))
+
+#define selmx_ld(XD, PS, XS, MT, DT)                                        \
+        movmx_rr(W(XD), W(XS))                                              \
+    ADR EPW(REG(PS), 0,       RXB(XD), RXB(MT), 0x00, K,3,1) EMITB(0x6F)    \
+        MRM(REG(XD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+/* add (G = G + S), (D = S + T) if (#D != #T) */
+
+#define addmxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EPX(REG(PS), 0,       RXB(XG), RXB(XS), REN(XG), K,1,1) EMITB(0xFD) \
+        MRM(REG(XG), MOD(XS), REG(XS))
+
+#define addmxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+    ADR EPX(REG(PS), 0,       RXB(XG), RXB(MS), REN(XG), K,1,1) EMITB(0xFD) \
+        MRM(REG(XG), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define addmxPrr(XG, PS, XS)                                                \
+        addmx4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define addmxPld(XG, PS, MS, DS)                                            \
+        addmx4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define addmx4rr(XD, PS, XS, XT)                                            \
+        EPX(REG(PS), MOD(PS), RXB(XD), RXB(XT), REN(XS), K,1,1) EMITB(0xFD) \
+        MRM(REG(XD), MOD(XT), REG(XT))
+
+#define addmx4ld(XD, PS, XS, MT, DT)                                        \
+    ADR EPX(REG(PS), MOD(PS), RXB(XD), RXB(MT), REN(XS), K,1,1) EMITB(0xFD) \
+        MRM(REG(XD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+/* sub (G = G - S), (D = S - T) if (#D != #T) */
+
+#define submxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EPX(REG(PS), 0,       RXB(XG), RXB(XS), REN(XG), K,1,1) EMITB(0xF9) \
+        MRM(REG(XG), MOD(XS), REG(XS))
+
+#define submxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+    ADR EPX(REG(PS), 0,       RXB(XG), RXB(MS), REN(XG), K,1,1) EMITB(0xF9) \
+        MRM(REG(XG), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define submxPrr(XG, PS, XS)                                                \
+        submx4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define submxPld(XG, PS, MS, DS)                                            \
+        submx4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define submx4rr(XD, PS, XS, XT)                                            \
+        EPX(REG(PS), MOD(PS), RXB(XD), RXB(XT), REN(XS), K,1,1) EMITB(0xF9) \
+        MRM(REG(XD), MOD(XT), REG(XT))
+
+#define submx4ld(XD, PS, XS, MT, DT)                                        \
+    ADR EPX(REG(PS), MOD(PS), RXB(XD), RXB(MT), REN(XS), K,1,1) EMITB(0xF9) \
+        MRM(REG(XD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+/* mul (G = G * S), (D = S * T) if (#D != #T) */
+
+#define mulmxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EPX(REG(PS), 0,       RXB(XG), RXB(XS), REN(XG), K,1,1) EMITB(0xD5) \
+        MRM(REG(XG), MOD(XS), REG(XS))
+
+#define mulmxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+    ADR EPX(REG(PS), 0,       RXB(XG), RXB(MS), REN(XG), K,1,1) EMITB(0xD5) \
+        MRM(REG(XG), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define mulmxPrr(XG, PS, XS)                                                \
+        mulmx4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define mulmxPld(XG, PS, MS, DS)                                            \
+        mulmx4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define mulmx4rr(XD, PS, XS, XT)                                            \
+        EPX(REG(PS), MOD(PS), RXB(XD), RXB(XT), REN(XS), K,1,1) EMITB(0xD5) \
+        MRM(REG(XD), MOD(XT), REG(XT))
+
+#define mulmx4ld(XD, PS, XS, MT, DT)                                        \
+    ADR EPX(REG(PS), MOD(PS), RXB(XD), RXB(MT), REN(XS), K,1,1) EMITB(0xD5) \
+        MRM(REG(XD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+/* ceq (D = S == T ? 1 : 0) */
+
+#define ceqmxPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x00))
+
+#define ceqmxPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x00))
+
+#define ceqmx4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x00))
+
+#define ceqmx4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x00))
+
+/* cne (D = S != T ? 1 : 0) */
+
+#define cnemxPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x04))
+
+#define cnemxPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x04))
+
+#define cnemx4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x04))
+
+#define cnemx4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x04))
+
+/* clt (D = S < T ? 1 : 0), unsigned */
+
+#define cltmxPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x01))
+
+#define cltmxPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x01))
+
+#define cltmx4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x01))
+
+#define cltmx4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x01))
+
+/* clt (D = S < T ? 1 : 0), signed */
+
+#define cltmnPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3F)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x01))
+
+#define cltmnPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3F)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x01))
+
+#define cltmn4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3F) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x01))
+
+#define cltmn4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3F) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x01))
+
+/* cle (D = S <= T ? 1 : 0), unsigned */
+
+#define clemxPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x02))
+
+#define clemxPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x02))
+
+#define clemx4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x02))
+
+#define clemx4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x02))
+
+/* cle (D = S <= T ? 1 : 0), signed */
+
+#define clemnPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3F)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x02))
+
+#define clemnPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3F)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x02))
+
+#define clemn4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3F) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x02))
+
+#define clemn4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3F) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x02))
+
+/* cgt (D = S > T ? 1 : 0), unsigned */
+
+#define cgtmxPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x06))
+
+#define cgtmxPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x06))
+
+#define cgtmx4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x06))
+
+#define cgtmx4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x06))
+
+/* cgt (D = S > T ? 1 : 0), signed */
+
+#define cgtmnPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3F)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x06))
+
+#define cgtmnPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3F)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x06))
+
+#define cgtmn4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3F) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x06))
+
+#define cgtmn4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3F) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x06))
+
+/* cge (D = S >= T ? 1 : 0), unsigned */
+
+#define cgemxPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x05))
+
+#define cgemxPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3E)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x05))
+
+#define cgemx4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x05))
+
+#define cgemx4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3E) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x05))
+
+/* cge (D = S >= T ? 1 : 0), signed */
+
+#define cgemnPrr(PD, XS, XT)                                                \
+        EVW(0,       RXB(XT), REN(XS), K, 1, 3) EMITB(0x3F)                 \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x05))
+
+#define cgemnPld(PD, XS, MT, DT)                                            \
+    ADR EVW(0,       RXB(MT), REN(XS), K, 1, 3) EMITB(0x3F)                 \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x05))
+
+#define cgemn4rr(PD, PS, XS, XT)     /* zeroing-masking only */             \
+        EPW(REG(PS), 1,       0,       RXB(XT), REN(XS), K,1,3) EMITB(0x3F) \
+        MRM(REG(PD), MOD(XT), REG(XT))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(0x05))
+
+#define cgemn4ld(PD, PS, XS, MT, DT) /* zeroing-masking only */             \
+    ADR EPW(REG(PS), 1,       0,       RXB(MT), REN(XS), K,1,3) EMITB(0x3F) \
+        MRM(REG(PD), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMITB(0x05))
+
 /******************************************************************************/
 /**********************************   SIMD   **********************************/
 /******************************************************************************/
