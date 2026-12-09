@@ -999,6 +999,182 @@
         EMITW(0x1000044C | MXM(REG(XD), REG(XS), TmmM))                     \
         EMITW(0x100002C4 | MXM(REG(XD), REG(XS), TmmM))
 
+/*****************   scalar quad-precision integer compare   ******************/
+
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+/* ceq (G = G == S ? -1 : 0), (D = S == T ? -1 : 0) if (#D != #T) */
+
+#define ceqvx_rr(XG, XS)                                                    \
+        ceqvx3rr(W(XG), W(XG), W(XS))
+
+#define ceqvx_ld(XG, MS, DS)                                                \
+        ceqvx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define ceqvx3rr(XD, XS, XT)                                                \
+        EMITW(0x100001C7 | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define ceqvx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x100001C7 | MXM(REG(XD), REG(XS), TmmM))
+
+/* cne (G = G != S ? -1 : 0), (D = S != T ? -1 : 0) if (#D != #T) */
+
+#define cnevx_rr(XG, XS)                                                    \
+        cnevx3rr(W(XG), W(XG), W(XS))
+
+#define cnevx_ld(XG, MS, DS)                                                \
+        cnevx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cnevx3rr(XD, XS, XT)                                                \
+        EMITW(0x100001C7 | MXM(REG(XD), REG(XS), REG(XT)))                  \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+#define cnevx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x100001C7 | MXM(REG(XD), REG(XS), TmmM))                     \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+/* clt (G = G < S ? -1 : 0), (D = S < T ? -1 : 0) if (#D != #T), unsigned */
+
+#define cltvx_rr(XG, XS)                                                    \
+        cltvx3rr(W(XG), W(XG), W(XS))
+
+#define cltvx_ld(XG, MS, DS)                                                \
+        cltvx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cltvx3rr(XD, XS, XT)                                                \
+        EMITW(0x10000287 | MXM(REG(XD), REG(XT), REG(XS)))
+
+#define cltvx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x10000287 | MXM(REG(XD), TmmM,    REG(XS)))
+
+/* clt (G = G < S ? -1 : 0), (D = S < T ? -1 : 0) if (#D != #T), signed */
+
+#define cltvn_rr(XG, XS)                                                    \
+        cltvn3rr(W(XG), W(XG), W(XS))
+
+#define cltvn_ld(XG, MS, DS)                                                \
+        cltvn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cltvn3rr(XD, XS, XT)                                                \
+        EMITW(0x10000387 | MXM(REG(XD), REG(XT), REG(XS)))
+
+#define cltvn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x10000387 | MXM(REG(XD), TmmM,    REG(XS)))
+
+/* cle (G = G <= S ? -1 : 0), (D = S <= T ? -1 : 0) if (#D != #T), unsigned */
+
+#define clevx_rr(XG, XS)                                                    \
+        clevx3rr(W(XG), W(XG), W(XS))
+
+#define clevx_ld(XG, MS, DS)                                                \
+        clevx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define clevx3rr(XD, XS, XT)                                                \
+        EMITW(0x10000287 | MXM(REG(XD), REG(XS), REG(XT)))                  \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+#define clevx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x10000287 | MXM(REG(XD), REG(XS), TmmM))                     \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+/* cle (G = G <= S ? -1 : 0), (D = S <= T ? -1 : 0) if (#D != #T), signed */
+
+#define clevn_rr(XG, XS)                                                    \
+        clevn3rr(W(XG), W(XG), W(XS))
+
+#define clevn_ld(XG, MS, DS)                                                \
+        clevn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define clevn3rr(XD, XS, XT)                                                \
+        EMITW(0x10000387 | MXM(REG(XD), REG(XS), REG(XT)))                  \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+#define clevn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x10000387 | MXM(REG(XD), REG(XS), TmmM))                     \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+/* cgt (G = G > S ? -1 : 0), (D = S > T ? -1 : 0) if (#D != #T), unsigned */
+
+#define cgtvx_rr(XG, XS)                                                    \
+        cgtvx3rr(W(XG), W(XG), W(XS))
+
+#define cgtvx_ld(XG, MS, DS)                                                \
+        cgtvx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cgtvx3rr(XD, XS, XT)                                                \
+        EMITW(0x10000287 | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define cgtvx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x10000287 | MXM(REG(XD), REG(XS), TmmM))
+
+/* cgt (G = G > S ? -1 : 0), (D = S > T ? -1 : 0) if (#D != #T), signed */
+
+#define cgtvn_rr(XG, XS)                                                    \
+        cgtvn3rr(W(XG), W(XG), W(XS))
+
+#define cgtvn_ld(XG, MS, DS)                                                \
+        cgtvn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cgtvn3rr(XD, XS, XT)                                                \
+        EMITW(0x10000387 | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define cgtvn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x10000387 | MXM(REG(XD), REG(XS), TmmM))
+
+/* cge (G = G >= S ? -1 : 0), (D = S >= T ? -1 : 0) if (#D != #T), unsigned */
+
+#define cgevx_rr(XG, XS)                                                    \
+        cgevx3rr(W(XG), W(XG), W(XS))
+
+#define cgevx_ld(XG, MS, DS)                                                \
+        cgevx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cgevx3rr(XD, XS, XT)                                                \
+        EMITW(0x10000287 | MXM(REG(XD), REG(XT), REG(XS)))                  \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+#define cgevx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x10000287 | MXM(REG(XD), TmmM,    REG(XS)))                  \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+/* cge (G = G >= S ? -1 : 0), (D = S >= T ? -1 : 0) if (#D != #T), signed */
+
+#define cgevn_rr(XG, XS)                                                    \
+        cgevn3rr(W(XG), W(XG), W(XS))
+
+#define cgevn_ld(XG, MS, DS)                                                \
+        cgevn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define cgevn3rr(XD, XS, XT)                                                \
+        EMITW(0x10000387 | MXM(REG(XD), REG(XT), REG(XS)))                  \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+#define cgevn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x10000387 | MXM(REG(XD), TmmM,    REG(XS)))                  \
+        EMITW(0x10000504 | MXM(REG(XD), REG(XD), REG(XD)))
+
+#endif /* RT_P64 >= 10 */
+
 /******************************************************************************/
 /********************************   INTERNAL   ********************************/
 /******************************************************************************/
