@@ -161,6 +161,116 @@
 #define Z2      0x03, 0x00, EMPTY
 #define Z3      0x04, 0x00, EMPTY
 
+/* and (G = G & S), (D = S & T) */
+
+#define andok_rr(PG, PS)                                                    \
+        andok3rr(W(PG), W(PG), W(PS))
+
+#define andok3rr(PD, PS, PT)                                                \
+        EMITW(0x25004000 | MXM(REG(PD), REG(PS), REG(PT)))                  \
+        EMITW(0x25004000 | MXM(REP(PD), REP(PS), REP(PT)))
+
+/* orr (G = G | S), (D = S | T) */
+
+#define orrok_rr(PG, PS)                                                    \
+        orrok3rr(W(PG), W(PG), W(PS))
+
+#define orrok3rr(PD, PS, PT)                                                \
+        EMITW(0x25804000 | MXM(REG(PD), REG(PS), REG(PT)))                  \
+        EMITW(0x25804000 | MXM(REP(PD), REP(PS), REP(PT)))
+
+/* xor (G = G ^ S), (D = S ^ T) */
+
+#define xorok_rr(PG, PS)                                                    \
+        xorok3rr(W(PG), W(PG), W(PS))
+
+#define xorok3rr(PD, PS, PT)                                                \
+        EMITW(0x25004200 | MXM(REG(PD), REG(PS), REG(PT)))                  \
+        EMITW(0x25004200 | MXM(REP(PD), REP(PS), REP(PT)))
+
+/* not (G = ~G), (D = ~S) */
+
+#define notok_rx(PG)                                                        \
+        notok_rr(W(PG), W(PG))
+
+#define notok_rr(PD, PS)                                                    \
+        EMITW(0x25004200 | MXM(REG(PD), REG(PS), 0x00))                     \
+        EMITW(0x25004200 | MXM(REP(PD), REP(PS), 0x00))
+
+/* and (G = G & S), (D = S & T) if (#D != #T) */
+
+#define andosMrr(XG, PS, XS)     /* merging-masking only */                 \
+        andoxMrr(W(XG), W(PS), W(XS))
+
+#define andosMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        andoxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define andosPrr(XG, PS, XS)                                                \
+        andoxPrr(W(XG), W(PS), W(XS))
+
+#define andosPld(XG, PS, MS, DS)                                            \
+        andoxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define andos4rr(XD, PS, XS, XT)                                            \
+        andox4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define andos4ld(XD, PS, XS, MT, DT)                                        \
+        andox4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* orr (G = G | S), (D = S | T) if (#D != #T) */
+
+#define orrosMrr(XG, PS, XS)     /* merging-masking only */                 \
+        orroxMrr(W(XG), W(PS), W(XS))
+
+#define orrosMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        orroxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrosPrr(XG, PS, XS)                                                \
+        orroxPrr(W(XG), W(PS), W(XS))
+
+#define orrosPld(XG, PS, MS, DS)                                            \
+        orroxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define orros4rr(XD, PS, XS, XT)                                            \
+        orrox4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define orros4ld(XD, PS, XS, MT, DT)                                        \
+        orrox4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* xor (G = G ^ S), (D = S ^ T) if (#D != #T) */
+
+#define xorosMrr(XG, PS, XS)     /* merging-masking only */                 \
+        xoroxMrr(W(XG), W(PS), W(XS))
+
+#define xorosMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        xoroxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorosPrr(XG, PS, XS)                                                \
+        xoroxPrr(W(XG), W(PS), W(XS))
+
+#define xorosPld(XG, PS, MS, DS)                                            \
+        xoroxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define xoros4rr(XD, PS, XS, XT)                                            \
+        xorox4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define xoros4ld(XD, PS, XS, MT, DT)                                        \
+        xorox4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* not (G = ~G), (D = ~S) */
+
+#define notosMrx(XG, PS)         /* merging-masking only */                 \
+        notoxMrx(W(XG), W(PS))
+
+#define notosMrr(XD, PS, XS)     /* merging-masking only */                 \
+        notoxMrr(W(XD), W(PS), W(XS))
+
+#define notosPrx(XG, PS)                                                    \
+        notoxPrx(W(XG), W(PS))
+
+#define notosPrr(XD, PS, XS)                                                \
+        notoxPrr(W(XD), W(PS), W(XS))
+
 /* add (G = G + S), (D = S + T) if (#D != #T) */
 
 #define addosMrr(XG, PS, XS)     /* merging-masking only */                 \
@@ -533,6 +643,126 @@
 #define sciox_st(XS, PS, MD, XT) /* merging-masking only */                 \
         EMITW(0xE560C000 | MXM(REG(XS), REG(MD), REG(XT)) | REG(PS) << 10)  \
         EMITW(0xE560C000 | MXM(RYG(XS), REG(MD), RYG(XT)) | REP(PS) << 10)
+
+/* and (G = G & S), (D = S & T) if (#D != #T) */
+
+#define andoxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMITW(0x049A0000 | MTM(REG(XG), REG(XS), REG(PS)))                  \
+        EMITW(0x049A0000 | MTM(RYG(XG), RYG(XS), REP(PS)))
+
+#define andoxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A1(DS), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x049A0000 | MTM(REG(XG), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VZL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x049A0000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define andoxPrr(XG, PS, XS)                                                \
+        andox4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define andoxPld(XG, PS, MS, DS)                                            \
+        andox4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define andox4rr(XD, PS, XS, XT)                                            \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x049A0000 | MTM(REG(XD), REG(XT), REG(PS)))                  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x049A0000 | MTM(RYG(XD), RYG(XT), REP(PS)))
+
+#define andox4ld(XD, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x049A0000 | MTM(REG(XD), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x049A0000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+/* orr (G = G | S), (D = S | T) if (#D != #T) */
+
+#define orroxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMITW(0x04980000 | MTM(REG(XG), REG(XS), REG(PS)))                  \
+        EMITW(0x04980000 | MTM(RYG(XG), RYG(XS), REP(PS)))
+
+#define orroxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A1(DS), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x04980000 | MTM(REG(XG), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VZL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x04980000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define orroxPrr(XG, PS, XS)                                                \
+        orrox4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define orroxPld(XG, PS, MS, DS)                                            \
+        orrox4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define orrox4rr(XD, PS, XS, XT)                                            \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04980000 | MTM(REG(XD), REG(XT), REG(PS)))                  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04980000 | MTM(RYG(XD), RYG(XT), REP(PS)))
+
+#define orrox4ld(XD, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04980000 | MTM(REG(XD), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04980000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+/* xor (G = G ^ S), (D = S ^ T) if (#D != #T) */
+
+#define xoroxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMITW(0x04990000 | MTM(REG(XG), REG(XS), REG(PS)))                  \
+        EMITW(0x04990000 | MTM(RYG(XG), RYG(XS), REP(PS)))
+
+#define xoroxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A1(DS), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x04990000 | MTM(REG(XG), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VZL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x04990000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define xoroxPrr(XG, PS, XS)                                                \
+        xorox4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define xoroxPld(XG, PS, MS, DS)                                            \
+        xorox4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define xorox4rr(XD, PS, XS, XT)                                            \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04990000 | MTM(REG(XD), REG(XT), REG(PS)))                  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04990000 | MTM(RYG(XD), RYG(XT), REP(PS)))
+
+#define xorox4ld(XD, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04990000 | MTM(REG(XD), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04990000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+/* not (D = ~S) */
+
+#define notoxMrx(XG, PS)         /* merging-masking only */                 \
+        notoxMrr(W(XG), W(PS), W(XG))
+
+#define notoxMrr(XD, PS, XS)     /* merging-masking only */                 \
+        EMITW(0x049EA000 | MTM(REG(XD), REG(XS), REG(PS)))                  \
+        EMITW(0x049EA000 | MTM(RYG(XD), RYG(XS), REP(PS)))
+
+#define notoxPrx(XG, PS)                                                    \
+        notoxPrr(W(XG), W(PS), W(XG))
+
+#define notoxPrr(XD, PS, XS)                                                \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x049EA000 | MTM(REG(XD), REG(XS), REG(PS)))                  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x049EA000 | MTM(RYG(XD), RYG(XS), REP(PS)))
 
 /* add (G = G + S), (D = S + T) if (#D != #T) */
 

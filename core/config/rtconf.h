@@ -7992,6 +7992,112 @@
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
 
+/* and (G = G & S), (D = S & T) */
+
+#define andpk_rr(PG, PS)                                                    \
+        andok_rr(W(PG), W(PS))
+
+#define andpk3rr(PD, PS, PT)                                                \
+        andok3rr(W(PD), W(PS), W(PT))
+
+/* orr (G = G | S), (D = S | T) */
+
+#define orrpk_rr(PG, PS)                                                    \
+        orrok_rr(W(PG), W(PS))
+
+#define orrpk3rr(PD, PS, PT)                                                \
+        orrok3rr(W(PD), W(PS), W(PT))
+
+/* xor (G = G ^ S), (D = S ^ T) */
+
+#define xorpk_rr(PG, PS)                                                    \
+        xorok_rr(W(PG), W(PS))
+
+#define xorpk3rr(PD, PS, PT)                                                \
+        xorok3rr(W(PD), W(PS), W(PT))
+
+/* not (G = ~G), (D = ~S) */
+
+#define notpk_rx(PG)                                                        \
+        notok_rx(W(PG))
+
+#define notpk_rr(PD, PS)                                                    \
+        notok_rr(W(PD), W(PS))
+
+/* and (G = G & S), (D = S & T) if (#D != #T) */
+
+#define andpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        andosMrr(W(XG), W(PS), W(XS))
+
+#define andpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        andosMld(W(XG), W(PS), W(MS), W(DS))
+
+#define andpsPrr(XG, PS, XS)                                                \
+        andosPrr(W(XG), W(PS), W(XS))
+
+#define andpsPld(XG, PS, MS, DS)                                            \
+        andosPld(W(XG), W(PS), W(MS), W(DS))
+
+#define andps4rr(XD, PS, XS, XT)                                            \
+        andos4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define andps4ld(XD, PS, XS, MT, DT)                                        \
+        andos4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* orr (G = G | S), (D = S | T) if (#D != #T) */
+
+#define orrpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        orrosMrr(W(XG), W(PS), W(XS))
+
+#define orrpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        orrosMld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrpsPrr(XG, PS, XS)                                                \
+        orrosPrr(W(XG), W(PS), W(XS))
+
+#define orrpsPld(XG, PS, MS, DS)                                            \
+        orrosPld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrps4rr(XD, PS, XS, XT)                                            \
+        orros4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define orrps4ld(XD, PS, XS, MT, DT)                                        \
+        orros4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* xor (G = G ^ S), (D = S ^ T) if (#D != #T) */
+
+#define xorpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        xorosMrr(W(XG), W(PS), W(XS))
+
+#define xorpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        xorosMld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorpsPrr(XG, PS, XS)                                                \
+        xorosPrr(W(XG), W(PS), W(XS))
+
+#define xorpsPld(XG, PS, MS, DS)                                            \
+        xorosPld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorps4rr(XD, PS, XS, XT)                                            \
+        xoros4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define xorps4ld(XD, PS, XS, MT, DT)                                        \
+        xoros4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* not (G = ~G), (D = ~S) */
+
+#define notpsMrx(XG, PS)         /* merging-masking only */                 \
+        notosMrx(W(XG), W(PS))
+
+#define notpsMrr(XD, PS, XS)     /* merging-masking only */                 \
+        notosMrr(W(XD), W(PS), W(XS))
+
+#define notpsPrx(XG, PS)                                                    \
+        notosPrx(W(XG), W(PS))
+
+#define notpsPrr(XD, PS, XS)                                                \
+        notosPrr(W(XD), W(PS), W(XS))
+
 /* add (G = G + S), (D = S + T) if (#D != #T) */
 
 #define addpsMrr(XG, PS, XS)     /* merging-masking only */                 \
@@ -8211,6 +8317,80 @@
 
 #define scipx_st(XS, PS, MD, XT) /* merging-masking only */                 \
         sciox_st(W(XS), W(PS), W(MD), W(XT))
+
+/* and (G = G & S), (D = S & T) if (#D != #T) */
+
+#define andpxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        andoxMrr(W(XG), W(PS), W(XS))
+
+#define andpxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        andoxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define andpxPrr(XG, PS, XS)                                                \
+        andoxPrr(W(XG), W(PS), W(XS))
+
+#define andpxPld(XG, PS, MS, DS)                                            \
+        andoxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define andpx4rr(XD, PS, XS, XT)                                            \
+        andox4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define andpx4ld(XD, PS, XS, MT, DT)                                        \
+        andox4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* orr (G = G | S), (D = S | T) if (#D != #T) */
+
+#define orrpxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        orroxMrr(W(XG), W(PS), W(XS))
+
+#define orrpxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        orroxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrpxPrr(XG, PS, XS)                                                \
+        orroxPrr(W(XG), W(PS), W(XS))
+
+#define orrpxPld(XG, PS, MS, DS)                                            \
+        orroxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrpx4rr(XD, PS, XS, XT)                                            \
+        orrox4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define orrpx4ld(XD, PS, XS, MT, DT)                                        \
+        orrox4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* xor (G = G ^ S), (D = S ^ T) if (#D != #T) */
+
+#define xorpxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        xoroxMrr(W(XG), W(PS), W(XS))
+
+#define xorpxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        xoroxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorpxPrr(XG, PS, XS)                                                \
+        xoroxPrr(W(XG), W(PS), W(XS))
+
+#define xorpxPld(XG, PS, MS, DS)                                            \
+        xoroxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorpx4rr(XD, PS, XS, XT)                                            \
+        xorox4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define xorpx4ld(XD, PS, XS, MT, DT)                                        \
+        xorox4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* not (G = ~G), (D = ~S) */
+
+#define notpxMrx(XG, PS)         /* merging-masking only */                 \
+        notoxMrx(W(XG), W(PS))
+
+#define notpxMrr(XD, PS, XS)     /* merging-masking only */                 \
+        notoxMrr(W(XD), W(PS), W(XS))
+
+#define notpxPrx(XG, PS)                                                    \
+        notoxPrx(W(XG), W(PS))
+
+#define notpxPrr(XD, PS, XS)                                                \
+        notoxPrr(W(XD), W(PS), W(XS))
 
 /* add (G = G + S), (D = S + T) if (#D != #T) */
 
@@ -11884,6 +12064,112 @@
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
 
+/* and (G = G & S), (D = S & T) */
+
+#define andpk_rr(PG, PS)                                                    \
+        andqk_rr(W(PG), W(PS))
+
+#define andpk3rr(PD, PS, PT)                                                \
+        andqk3rr(W(PD), W(PS), W(PT))
+
+/* orr (G = G | S), (D = S | T) */
+
+#define orrpk_rr(PG, PS)                                                    \
+        orrqk_rr(W(PG), W(PS))
+
+#define orrpk3rr(PD, PS, PT)                                                \
+        orrqk3rr(W(PD), W(PS), W(PT))
+
+/* xor (G = G ^ S), (D = S ^ T) */
+
+#define xorpk_rr(PG, PS)                                                    \
+        xorqk_rr(W(PG), W(PS))
+
+#define xorpk3rr(PD, PS, PT)                                                \
+        xorqk3rr(W(PD), W(PS), W(PT))
+
+/* not (G = ~G), (D = ~S) */
+
+#define notpk_rx(PG)                                                        \
+        notqk_rx(W(PG))
+
+#define notpk_rr(PD, PS)                                                    \
+        notqk_rr(W(PD), W(PS))
+
+/* and (G = G & S), (D = S & T) if (#D != #T) */
+
+#define andpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        andqsMrr(W(XG), W(PS), W(XS))
+
+#define andpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        andqsMld(W(XG), W(PS), W(MS), W(DS))
+
+#define andpsPrr(XG, PS, XS)                                                \
+        andqsPrr(W(XG), W(PS), W(XS))
+
+#define andpsPld(XG, PS, MS, DS)                                            \
+        andqsPld(W(XG), W(PS), W(MS), W(DS))
+
+#define andps4rr(XD, PS, XS, XT)                                            \
+        andqs4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define andps4ld(XD, PS, XS, MT, DT)                                        \
+        andqs4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* orr (G = G | S), (D = S | T) if (#D != #T) */
+
+#define orrpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        orrqsMrr(W(XG), W(PS), W(XS))
+
+#define orrpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        orrqsMld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrpsPrr(XG, PS, XS)                                                \
+        orrqsPrr(W(XG), W(PS), W(XS))
+
+#define orrpsPld(XG, PS, MS, DS)                                            \
+        orrqsPld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrps4rr(XD, PS, XS, XT)                                            \
+        orrqs4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define orrps4ld(XD, PS, XS, MT, DT)                                        \
+        orrqs4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* xor (G = G ^ S), (D = S ^ T) if (#D != #T) */
+
+#define xorpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        xorqsMrr(W(XG), W(PS), W(XS))
+
+#define xorpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        xorqsMld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorpsPrr(XG, PS, XS)                                                \
+        xorqsPrr(W(XG), W(PS), W(XS))
+
+#define xorpsPld(XG, PS, MS, DS)                                            \
+        xorqsPld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorps4rr(XD, PS, XS, XT)                                            \
+        xorqs4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define xorps4ld(XD, PS, XS, MT, DT)                                        \
+        xorqs4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* not (G = ~G), (D = ~S) */
+
+#define notpsMrx(XG, PS)         /* merging-masking only */                 \
+        notqsMrx(W(XG), W(PS))
+
+#define notpsMrr(XD, PS, XS)     /* merging-masking only */                 \
+        notqsMrr(W(XD), W(PS), W(XS))
+
+#define notpsPrx(XG, PS)                                                    \
+        notqsPrx(W(XG), W(PS))
+
+#define notpsPrr(XD, PS, XS)                                                \
+        notqsPrr(W(XD), W(PS), W(XS))
+
 /* add (G = G + S), (D = S + T) if (#D != #T) */
 
 #define addpsMrr(XG, PS, XS)     /* merging-masking only */                 \
@@ -12103,6 +12389,80 @@
 
 #define scipx_st(XS, PS, MD, XT) /* merging-masking only */                 \
         sciqx_st(W(XS), W(PS), W(MD), W(XT))
+
+/* and (G = G & S), (D = S & T) if (#D != #T) */
+
+#define andpxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        andqxMrr(W(XG), W(PS), W(XS))
+
+#define andpxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        andqxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define andpxPrr(XG, PS, XS)                                                \
+        andqxPrr(W(XG), W(PS), W(XS))
+
+#define andpxPld(XG, PS, MS, DS)                                            \
+        andqxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define andpx4rr(XD, PS, XS, XT)                                            \
+        andqx4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define andpx4ld(XD, PS, XS, MT, DT)                                        \
+        andqx4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* orr (G = G | S), (D = S | T) if (#D != #T) */
+
+#define orrpxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        orrqxMrr(W(XG), W(PS), W(XS))
+
+#define orrpxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        orrqxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrpxPrr(XG, PS, XS)                                                \
+        orrqxPrr(W(XG), W(PS), W(XS))
+
+#define orrpxPld(XG, PS, MS, DS)                                            \
+        orrqxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define orrpx4rr(XD, PS, XS, XT)                                            \
+        orrqx4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define orrpx4ld(XD, PS, XS, MT, DT)                                        \
+        orrqx4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* xor (G = G ^ S), (D = S ^ T) if (#D != #T) */
+
+#define xorpxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        xorqxMrr(W(XG), W(PS), W(XS))
+
+#define xorpxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        xorqxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorpxPrr(XG, PS, XS)                                                \
+        xorqxPrr(W(XG), W(PS), W(XS))
+
+#define xorpxPld(XG, PS, MS, DS)                                            \
+        xorqxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define xorpx4rr(XD, PS, XS, XT)                                            \
+        xorqx4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define xorpx4ld(XD, PS, XS, MT, DT)                                        \
+        xorqx4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* not (G = ~G), (D = ~S) */
+
+#define notpxMrx(XG, PS)         /* merging-masking only */                 \
+        notqxMrx(W(XG), W(PS))
+
+#define notpxMrr(XD, PS, XS)     /* merging-masking only */                 \
+        notqxMrr(W(XD), W(PS), W(XS))
+
+#define notpxPrx(XG, PS)                                                    \
+        notqxPrx(W(XG), W(PS))
+
+#define notpxPrr(XD, PS, XS)                                                \
+        notqxPrr(W(XD), W(PS), W(XS))
 
 /* add (G = G + S), (D = S + T) if (#D != #T) */
 
