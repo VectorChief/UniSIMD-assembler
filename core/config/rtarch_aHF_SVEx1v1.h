@@ -125,6 +125,11 @@
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
 
+/* mov (D = S) */
+
+#define movmk_rr(PD, PS)                                                    \
+        orrmk3rr(W(PD), W(PS), W(PS))
+
 /* and (G = G & S), (D = S & T) */
 
 #define andmk_rr(PG, PS)                                                    \
@@ -335,7 +340,8 @@
         EMITW(0x04502000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
         EMITW(0x654D8000 | MTM(REG(XD), TmmM,    REG(PS)))
 
-/* sqr (D = sqrt S) */
+/* sqr (D = sqrt S)
+ * accuracy/behavior may vary across supported targets, use accordingly */
 
 #define sqrmsMrr(XD, PS, XS)     /* merging-masking only */                 \
         EMITW(0x654DA000 | MTM(REG(XD), REG(XS), REG(PS)))
@@ -354,6 +360,110 @@
         EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), F1(DS)))  \
         EMITW(0x04502000 | MTM(REG(XD), TmmM,    REG(PS)) | MOD(PS) << 16)  \
         EMITW(0x654DA000 | MTM(REG(XD), TmmM,    REG(PS)))
+
+/* fma (G = G + S * T) if (#G != #S && #G != #T) */
+
+#if RT_SIMD_COMPAT_FMA <= 1
+
+#define fmamsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        EMITW(0x65600000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmamsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x65600000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#define fmamsPrr(XG, PS, XS, XT)                                            \
+        EMITW(0x04502000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65600000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmamsPld(XG, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x04502000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65600000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#endif /* RT_SIMD_COMPAT_FMA */
+
+#if RT_SIMD_COMPAT_FMA == 2
+
+#define fmamsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        movmx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulmsMrr(W(XS), W(PS), W(XT))                                       \
+        addmsMrr(W(XG), W(PS), W(XS))                                       \
+        movmx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmamsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        movmx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulmsMld(W(XS), W(PS), W(MT), W(DT))                                \
+        addmsMrr(W(XG), W(PS), W(XS))                                       \
+        movmx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmamsPrr(XG, PS, XS, XT)                                            \
+        movmx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulmsPrr(W(XS), W(PS), W(XT))                                       \
+        addmsPrr(W(XG), W(PS), W(XS))                                       \
+        movmx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmamsPld(XG, PS, XS, MT, DT)                                        \
+        movmx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulmsPld(W(XS), W(PS), W(MT), W(DT))                                \
+        addmsPrr(W(XG), W(PS), W(XS))                                       \
+        movmx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#endif /* RT_SIMD_COMPAT_FMA */
+
+/* fms (G = G - S * T) if (#G != #S && #G != #T) */
+
+#if RT_SIMD_COMPAT_FMS <= 1
+
+#define fmsmsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        EMITW(0x65602000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmsmsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x65602000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#define fmsmsPrr(XG, PS, XS, XT)                                            \
+        EMITW(0x04502000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65602000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmsmsPld(XG, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x04502000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65602000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#endif /* RT_SIMD_COMPAT_FMS */
+
+#if RT_SIMD_COMPAT_FMS == 2
+
+#define fmsmsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        movmx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulmsMrr(W(XS), W(PS), W(XT))                                       \
+        submsMrr(W(XG), W(PS), W(XS))                                       \
+        movmx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsmsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        movmx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulmsMld(W(XS), W(PS), W(MT), W(DT))                                \
+        submsMrr(W(XG), W(PS), W(XS))                                       \
+        movmx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsmsPrr(XG, PS, XS, XT)                                            \
+        movmx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulmsPrr(W(XS), W(PS), W(XT))                                       \
+        submsPrr(W(XG), W(PS), W(XS))                                       \
+        movmx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsmsPld(XG, PS, XS, MT, DT)                                        \
+        movmx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulmsPld(W(XS), W(PS), W(MT), W(DT))                                \
+        submsPrr(W(XG), W(PS), W(XS))                                       \
+        movmx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#endif /* RT_SIMD_COMPAT_FMS */
 
 /* ceq (D = S == T ? 1 : 0) */
 

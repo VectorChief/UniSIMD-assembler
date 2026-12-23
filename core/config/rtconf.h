@@ -7992,6 +7992,11 @@
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
 
+/* mov (D = S) */
+
+#define movpk_rr(PD, PS)                                                    \
+        movok_rr(W(PD), W(PS))
+
 /* and (G = G & S), (D = S & T) */
 
 #define andpk_rr(PG, PS)                                                    \
@@ -8191,6 +8196,34 @@
 
 #define sqrpsPld(XD, PS, MS, DS)                                            \
         sqrosPld(W(XD), W(PS), W(MS), W(DS))
+
+/* fma (G = G + S * T) if (#G != #S && #G != #T) */
+
+#define fmapsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        fmaosMrr(W(XG), W(PS), W(XS), W(XT))
+
+#define fmapsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        fmaosMld(W(XG), W(PS), W(XS), W(MT), W(DT))
+
+#define fmapsPrr(XG, PS, XS, XT)                                            \
+        fmaosPrr(W(XG), W(PS), W(XS), W(XT))
+
+#define fmapsPld(XG, PS, XS, MT, DT)                                        \
+        fmaosPld(W(XG), W(PS), W(XS), W(MT), W(DT))
+
+/* fms (G = G - S * T) if (#G != #S && #G != #T) */
+
+#define fmspsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        fmsosMrr(W(XG), W(PS), W(XS), W(XT))
+
+#define fmspsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        fmsosMld(W(XG), W(PS), W(XS), W(MT), W(DT))
+
+#define fmspsPrr(XG, PS, XS, XT)                                            \
+        fmsosPrr(W(XG), W(PS), W(XS), W(XT))
+
+#define fmspsPld(XG, PS, XS, MT, DT)                                        \
+        fmsosPld(W(XG), W(PS), W(XS), W(MT), W(DT))
 
 /* ceq (D = S == T ? 1 : 0) */
 
@@ -12064,6 +12097,11 @@
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
 
+/* mov (D = S) */
+
+#define movpk_rr(PD, PS)                                                    \
+        movqk_rr(W(PD), W(PS))
+
 /* and (G = G & S), (D = S & T) */
 
 #define andpk_rr(PG, PS)                                                    \
@@ -12263,6 +12301,34 @@
 
 #define sqrpsPld(XD, PS, MS, DS)                                            \
         sqrqsPld(W(XD), W(PS), W(MS), W(DS))
+
+/* fma (G = G + S * T) if (#G != #S && #G != #T) */
+
+#define fmapsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        fmaqsMrr(W(XG), W(PS), W(XS), W(XT))
+
+#define fmapsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        fmaqsMld(W(XG), W(PS), W(XS), W(MT), W(DT))
+
+#define fmapsPrr(XG, PS, XS, XT)                                            \
+        fmaqsPrr(W(XG), W(PS), W(XS), W(XT))
+
+#define fmapsPld(XG, PS, XS, MT, DT)                                        \
+        fmaqsPld(W(XG), W(PS), W(XS), W(MT), W(DT))
+
+/* fms (G = G - S * T) if (#G != #S && #G != #T) */
+
+#define fmspsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        fmsqsMrr(W(XG), W(PS), W(XS), W(XT))
+
+#define fmspsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        fmsqsMld(W(XG), W(PS), W(XS), W(MT), W(DT))
+
+#define fmspsPrr(XG, PS, XS, XT)                                            \
+        fmsqsPrr(W(XG), W(PS), W(XS), W(XT))
+
+#define fmspsPld(XG, PS, XS, MT, DT)                                        \
+        fmsqsPld(W(XG), W(PS), W(XS), W(MT), W(DT))
 
 /* ceq (D = S == T ? 1 : 0) */
 

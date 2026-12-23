@@ -133,6 +133,11 @@
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
 
+/* mov (D = S) */
+
+#define movqk_rr(PD, PS)                                                    \
+        orrqk3rr(W(PD), W(PS), W(PS))
+
 /* and (G = G & S), (D = S & T) */
 
 #define andqk_rr(PG, PS)                                                    \
@@ -362,6 +367,110 @@
         EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), F1(DS)))  \
         EMITW(0x04D02000 | MTM(REG(XD), TmmM,    REG(PS)) | MOD(PS) << 16)  \
         EMITW(0x65CDA000 | MTM(REG(XD), TmmM,    REG(PS)))
+
+/* fma (G = G + S * T) if (#G != #S && #G != #T) */
+
+#if RT_SIMD_COMPAT_FMA <= 1
+
+#define fmaqsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        EMITW(0x65E00000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmaqsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x65E00000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#define fmaqsPrr(XG, PS, XS, XT)                                            \
+        EMITW(0x04D02000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65E00000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmaqsPld(XG, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x04D02000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65E00000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#endif /* RT_SIMD_COMPAT_FMA */
+
+#if RT_SIMD_COMPAT_FMA == 2
+
+#define fmaqsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsMrr(W(XS), W(PS), W(XT))                                       \
+        addqsMrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaqsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsMld(W(XS), W(PS), W(MT), W(DT))                                \
+        addqsMrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaqsPrr(XG, PS, XS, XT)                                            \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsPrr(W(XS), W(PS), W(XT))                                       \
+        addqsPrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaqsPld(XG, PS, XS, MT, DT)                                        \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsPld(W(XS), W(PS), W(MT), W(DT))                                \
+        addqsPrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#endif /* RT_SIMD_COMPAT_FMA */
+
+/* fms (G = G - S * T) if (#G != #S && #G != #T) */
+
+#if RT_SIMD_COMPAT_FMS <= 1
+
+#define fmsqsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        EMITW(0x65E02000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmsqsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x65E02000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#define fmsqsPrr(XG, PS, XS, XT)                                            \
+        EMITW(0x04D02000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65E02000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmsqsPld(XG, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x04D02000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65E02000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#endif /* RT_SIMD_COMPAT_FMS */
+
+#if RT_SIMD_COMPAT_FMS == 2
+
+#define fmsqsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsMrr(W(XS), W(PS), W(XT))                                       \
+        subqsMrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsqsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsMld(W(XS), W(PS), W(MT), W(DT))                                \
+        subqsMrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsqsPrr(XG, PS, XS, XT)                                            \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsPrr(W(XS), W(PS), W(XT))                                       \
+        subqsPrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsqsPld(XG, PS, XS, MT, DT)                                        \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsPld(W(XS), W(PS), W(MT), W(DT))                                \
+        subqsPrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#endif /* RT_SIMD_COMPAT_FMS */
 
 /* ceq (D = S == T ? 1 : 0) */
 

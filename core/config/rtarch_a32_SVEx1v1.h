@@ -167,6 +167,11 @@
 #define Z5      0x06, 0x00, EMPTY
 #define Z6      0x07, 0x00, EMPTY
 
+/* mov (D = S) */
+
+#define movok_rr(PD, PS)                                                    \
+        orrok3rr(W(PD), W(PS), W(PS))
+
 /* and (G = G & S), (D = S & T) */
 
 #define andok_rr(PG, PS)                                                    \
@@ -396,6 +401,110 @@
         EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), F1(DS)))  \
         EMITW(0x04902000 | MTM(REG(XD), TmmM,    REG(PS)) | MOD(PS) << 16)  \
         EMITW(0x658DA000 | MTM(REG(XD), TmmM,    REG(PS)))
+
+/* fma (G = G + S * T) if (#G != #S && #G != #T) */
+
+#if RT_SIMD_COMPAT_FMA <= 1
+
+#define fmaosMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        EMITW(0x65A00000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmaosMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x65A00000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#define fmaosPrr(XG, PS, XS, XT)                                            \
+        EMITW(0x04902000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65A00000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmaosPld(XG, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x04902000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65A00000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#endif /* RT_SIMD_COMPAT_FMA */
+
+#if RT_SIMD_COMPAT_FMA == 2
+
+#define fmaosMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        movox_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulosMrr(W(XS), W(PS), W(XT))                                       \
+        addosMrr(W(XG), W(PS), W(XS))                                       \
+        movox_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaosMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        movox_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulosMld(W(XS), W(PS), W(MT), W(DT))                                \
+        addosMrr(W(XG), W(PS), W(XS))                                       \
+        movox_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaosPrr(XG, PS, XS, XT)                                            \
+        movox_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulosPrr(W(XS), W(PS), W(XT))                                       \
+        addosPrr(W(XG), W(PS), W(XS))                                       \
+        movox_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaosPld(XG, PS, XS, MT, DT)                                        \
+        movox_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulosPld(W(XS), W(PS), W(MT), W(DT))                                \
+        addosPrr(W(XG), W(PS), W(XS))                                       \
+        movox_ld(W(XS), Mebp, inf_SCR01(0))
+
+#endif /* RT_SIMD_COMPAT_FMA */
+
+/* fms (G = G - S * T) if (#G != #S && #G != #T) */
+
+#if RT_SIMD_COMPAT_FMS <= 1
+
+#define fmsosMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        EMITW(0x65A02000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmsosMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x65A02000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#define fmsosPrr(XG, PS, XS, XT)                                            \
+        EMITW(0x04902000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65A02000 | MTM(REG(XG), REG(XS), REG(PS)) | REG(XT) << 16)
+
+#define fmsosPld(XG, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x04902000 | MTM(REG(XG), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65A02000 | MTM(REG(XG), REG(XS), REG(PS)) | TmmM << 16)
+
+#endif /* RT_SIMD_COMPAT_FMS */
+
+#if RT_SIMD_COMPAT_FMS == 2
+
+#define fmsosMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        movox_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulosMrr(W(XS), W(PS), W(XT))                                       \
+        subosMrr(W(XG), W(PS), W(XS))                                       \
+        movox_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsosMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        movox_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulosMld(W(XS), W(PS), W(MT), W(DT))                                \
+        subosMrr(W(XG), W(PS), W(XS))                                       \
+        movox_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsosPrr(XG, PS, XS, XT)                                            \
+        movox_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulosPrr(W(XS), W(PS), W(XT))                                       \
+        subosPrr(W(XG), W(PS), W(XS))                                       \
+        movox_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsosPld(XG, PS, XS, MT, DT)                                        \
+        movox_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulosPld(W(XS), W(PS), W(MT), W(DT))                                \
+        subosPrr(W(XG), W(PS), W(XS))                                       \
+        movox_ld(W(XS), Mebp, inf_SCR01(0))
+
+#endif /* RT_SIMD_COMPAT_FMS */
 
 /* ceq (D = S == T ? 1 : 0) */
 

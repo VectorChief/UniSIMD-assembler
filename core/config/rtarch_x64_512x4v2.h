@@ -3134,15 +3134,17 @@
 #define mulqx3rr(XD, XS, XT)                                                \
         movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
         movqx_st(W(XT), Mebp, inf_SCR02(0))                                 \
-        mulqx_rx(W(XD))
+        mulqx_xx()                                                          \
+        movqx_ld(W(XD), Mebp, inf_SCR01(0))
 
 #define mulqx3ld(XD, XS, MT, DT)                                            \
         movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
         movqx_ld(W(XD), W(MT), W(DT))                                       \
         movqx_st(W(XD), Mebp, inf_SCR02(0))                                 \
-        mulqx_rx(W(XD))
+        mulqx_xx()                                                          \
+        movqx_ld(W(XD), Mebp, inf_SCR01(0))
 
-#define mulqx_rx(XD)                                                        \
+#define mulqx_xx() /* not portable, do not use outside */                   \
         stack_st(Recx)                                                      \
         movzx_ld(Recx,  Mebp, inf_SCR01(0x00))                              \
         mulzx_ld(Recx,  Mebp, inf_SCR02(0x00))                              \
@@ -3240,8 +3242,7 @@
         movzx_ld(Recx,  Mebp, inf_SCR01(0xF8))                              \
         mulzx_ld(Recx,  Mebp, inf_SCR02(0xF8))                              \
         movzx_st(Recx,  Mebp, inf_SCR01(0xF8))                              \
-        stack_ld(Recx)                                                      \
-        movqx_ld(W(XD), Mebp, inf_SCR01(0))
+        stack_ld(Recx)
 
 #else /* RT_512X4 >= 2 */
 

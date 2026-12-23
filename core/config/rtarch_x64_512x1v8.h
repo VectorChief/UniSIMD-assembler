@@ -175,6 +175,12 @@
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
 
+/* mov (D = S) */
+
+#define movqk_rr(PD, PS)                                                    \
+        VEX(0,             0,    0x00, 0, 1, 1) EMITB(0x90)                 \
+        MRM(REG(PD),    0x03, REG(PS))
+
 /* and (G = G & S), (D = S & T) */
 
 #define andqk_rr(PG, PS)                                                    \
@@ -516,6 +522,110 @@
     ADR EPW(REG(PS), MOD(PS), RXB(XD), RXB(MS),    0x00, K,1,1) EMITB(0x51) \
         MRM(REG(XD), MOD(MS), REG(MS))                                      \
         AUX(SIB(MS), CMD(DS), EMPTY)
+
+/* fma (G = G + S * T) if (#G != #S && #G != #T) */
+
+#if RT_SIMD_COMPAT_FMA <= 1
+
+#define fmaqsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        EPW(REG(PS), 0,       RXB(XG), RXB(XT), REN(XS), K,1,2) EMITB(0xB8) \
+        MRM(REG(XG), MOD(XT), REG(XT))
+
+#define fmaqsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+    ADR EPW(REG(PS), 0,       RXB(XG), RXB(MT), REN(XS), K,1,2) EMITB(0xB8) \
+        MRM(REG(XG), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+#define fmaqsPrr(XG, PS, XS, XT)                                            \
+        EPW(REG(PS), MOD(PS), RXB(XG), RXB(XT), REN(XS), K,1,2) EMITB(0xB8) \
+        MRM(REG(XG), MOD(XT), REG(XT))
+
+#define fmaqsPld(XG, PS, XS, MT, DT)                                        \
+    ADR EPW(REG(PS), MOD(PS), RXB(XG), RXB(MT), REN(XS), K,1,2) EMITB(0xB8) \
+        MRM(REG(XG), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+#endif /* RT_SIMD_COMPAT_FMA */
+
+#if RT_SIMD_COMPAT_FMA == 2
+
+#define fmaqsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsMrr(W(XS), W(PS), W(XT))                                       \
+        addqsMrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaqsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsMld(W(XS), W(PS), W(MT), W(DT))                                \
+        addqsMrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaqsPrr(XG, PS, XS, XT)                                            \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsPrr(W(XS), W(PS), W(XT))                                       \
+        addqsPrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmaqsPld(XG, PS, XS, MT, DT)                                        \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsPld(W(XS), W(PS), W(MT), W(DT))                                \
+        addqsPrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#endif /* RT_SIMD_COMPAT_FMA */
+
+/* fms (G = G - S * T) if (#G != #S && #G != #T) */
+
+#if RT_SIMD_COMPAT_FMS <= 1
+
+#define fmsqsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        EPW(REG(PS), 0,       RXB(XG), RXB(XT), REN(XS), K,1,2) EMITB(0xBC) \
+        MRM(REG(XG), MOD(XT), REG(XT))
+
+#define fmsqsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+    ADR EPW(REG(PS), 0,       RXB(XG), RXB(MT), REN(XS), K,1,2) EMITB(0xBC) \
+        MRM(REG(XG), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+#define fmsqsPrr(XG, PS, XS, XT)                                            \
+        EPW(REG(PS), MOD(PS), RXB(XG), RXB(XT), REN(XS), K,1,2) EMITB(0xBC) \
+        MRM(REG(XG), MOD(XT), REG(XT))
+
+#define fmsqsPld(XG, PS, XS, MT, DT)                                        \
+    ADR EPW(REG(PS), MOD(PS), RXB(XG), RXB(MT), REN(XS), K,1,2) EMITB(0xBC) \
+        MRM(REG(XG), MOD(MT), REG(MT))                                      \
+        AUX(SIB(MT), CMD(DT), EMPTY)
+
+#endif /* RT_SIMD_COMPAT_FMS */
+
+#if RT_SIMD_COMPAT_FMS == 2
+
+#define fmsqsMrr(XG, PS, XS, XT)     /* merging-masking only */             \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsMrr(W(XS), W(PS), W(XT))                                       \
+        subqsMrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsqsMld(XG, PS, XS, MT, DT) /* merging-masking only */             \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsMld(W(XS), W(PS), W(MT), W(DT))                                \
+        subqsMrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsqsPrr(XG, PS, XS, XT)                                            \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsPrr(W(XS), W(PS), W(XT))                                       \
+        subqsPrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#define fmsqsPld(XG, PS, XS, MT, DT)                                        \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqsPld(W(XS), W(PS), W(MT), W(DT))                                \
+        subqsPrr(W(XG), W(PS), W(XS))                                       \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))
+
+#endif /* RT_SIMD_COMPAT_FMS */
 
 /* ceq (D = S == T ? 1 : 0) */
 
@@ -876,6 +986,50 @@
 /* mul (G = G * S), (D = S * T) if (#D != #T) */
 
 #if (RT_AWEX1 == 1 || RT_AWEX1 == 4)
+
+#define mulqxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        movqx_st(W(XG), Mebp, inf_SCR01(0))                                 \
+        movqx_st(W(XS), Mebp, inf_SCR02(0))                                 \
+        mulqx_xx()                                                          \
+        mxvqxMld(W(XG), W(PS), Mebp, inf_SCR01(0))
+
+#define mulqxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        movqx_st(W(XG), Mebp, inf_SCR01(0))                                 \
+        movqx_ld(W(XG), W(MS), W(DS))                                       \
+        movqx_st(W(XG), Mebp, inf_SCR02(0))                                 \
+        movqx_ld(W(XG), Mebp, inf_SCR01(0))                                 \
+        mulqx_xx()                                                          \
+        mxvqxMld(W(XG), W(PS), Mebp, inf_SCR01(0))
+
+#define mulqxPrr(XG, PS, XS)                                                \
+        mulqx4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define mulqxPld(XG, PS, MS, DS)                                            \
+        mulqx4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define mulqx4rr(XD, PS, XS, XT)                                            \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movqx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        mulqx_xx()                                                          \
+        mxvqxPld(W(XD), W(PS), Mebp, inf_SCR01(0))
+
+#define mulqx4ld(XD, PS, XS, MT, DT)                                        \
+        movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movqx_ld(W(XS), W(MT), W(DT))                                       \
+        movqx_st(W(XS), Mebp, inf_SCR02(0))                                 \
+        movqx_ld(W(XS), Mebp, inf_SCR01(0))                                 \
+        mulqx_xx()                                                          \
+        mxvqxPld(W(XD), W(PS), Mebp, inf_SCR01(0))
+
+#define mxvqxMld(XD, PS, MS, DS) /* not portable, do not use outside */     \
+    ADR EPW(REG(PS), 0,       RXB(XD), RXB(MS), 0x00, K,1,1) EMITB(0x28)    \
+        MRM(REG(XD), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
+
+#define mxvqxPld(XD, PS, MS, DS) /* not portable, do not use outside */     \
+    ADR EPW(REG(PS), MOD(PS), RXB(XD), RXB(MS), 0x00, K,1,1) EMITB(0x28)    \
+        MRM(REG(XD), MOD(MS), REG(MS))                                      \
+        AUX(SIB(MS), CMD(DS), EMPTY)
 
 #else /* RT_AWEX1 == 2, 8 */
 
@@ -2547,15 +2701,17 @@
 #define mulqx3rr(XD, XS, XT)                                                \
         movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
         movqx_st(W(XT), Mebp, inf_SCR02(0))                                 \
-        mulqx_rx(W(XD))
+        mulqx_xx()                                                          \
+        movqx_ld(W(XD), Mebp, inf_SCR01(0))
 
 #define mulqx3ld(XD, XS, MT, DT)                                            \
         movqx_st(W(XS), Mebp, inf_SCR01(0))                                 \
         movqx_ld(W(XD), W(MT), W(DT))                                       \
         movqx_st(W(XD), Mebp, inf_SCR02(0))                                 \
-        mulqx_rx(W(XD))
+        mulqx_xx()                                                          \
+        movqx_ld(W(XD), Mebp, inf_SCR01(0))
 
-#define mulqx_rx(XD)                                                        \
+#define mulqx_xx() /* not portable, do not use outside */                   \
         stack_st(Recx)                                                      \
         movzx_ld(Recx,  Mebp, inf_SCR01(0x00))                              \
         mulzx_ld(Recx,  Mebp, inf_SCR02(0x00))                              \
@@ -2581,8 +2737,7 @@
         movzx_ld(Recx,  Mebp, inf_SCR01(0x38))                              \
         mulzx_ld(Recx,  Mebp, inf_SCR02(0x38))                              \
         movzx_st(Recx,  Mebp, inf_SCR01(0x38))                              \
-        stack_ld(Recx)                                                      \
-        movqx_ld(W(XD), Mebp, inf_SCR01(0))
+        stack_ld(Recx)
 
 #else /* RT_AWEX1 == 2, 8 */
 
