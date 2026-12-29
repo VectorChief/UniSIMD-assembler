@@ -612,16 +612,16 @@
         EVW(0,       RXB(XS),    0x00, K, 2, 2) EMITB(0x29)                 \
         MRM(REG(PD), MOD(XS), REG(XS))
 
-/* mxj (jump to lb) if (S satisfies mask condition) */
-
-#define mkxhx_rx(RD, PS)     /* not portable, do not use outside */         \
-        VEX(RXB(RD),       0,    0x00, 0, 3, 1) EMITB(0x93)                 \
-        MRM(REG(RD),    0x03, REG(PS))
+/* mxj (jump to lb) if (S satisfies mask condition) - NONE, FULL */
 
 #define mxjmx_rx(PS, mask, lb)   /* destroys Reax, if S == mask jump lb */  \
         mkxhx_rx(Reax, W(PS))                                               \
         cmpwx_ri(Reax, IW(S0(mask, 16, K)))                                 \
         jeqxx_lb(lb)
+
+#define mkxhx_rx(RD, PS)     /* not portable, do not use outside */         \
+        VEX(RXB(RD),       0,    0x00, 0, 3, 1) EMITB(0x93)                 \
+        MRM(REG(RD),    0x03, REG(PS))
 
 /* mov (D = S), predicated */
 

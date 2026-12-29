@@ -8317,7 +8317,7 @@
 #define mxmpx_rr(PD, XS)                                                    \
         mxmox_rx(W(PD), W(XS))
 
-/* mxj (jump to lb) if (S satisfies mask condition) */
+/* mxj (jump to lb) if (S satisfies mask condition) - NONE, FULL */
 
 #define mxjpx_rx(PS, mask, lb)   /* destroys Reax, if S == mask jump lb */  \
         mxjox_rx(W(PS), mask, lb)
@@ -12422,7 +12422,7 @@
 #define mxmpx_rr(PD, XS)                                                    \
         mxmqx_rx(W(PD), W(XS))
 
-/* mxj (jump to lb) if (S satisfies mask condition) */
+/* mxj (jump to lb) if (S satisfies mask condition) - NONE, FULL */
 
 #define mxjpx_rx(PS, mask, lb)   /* destroys Reax, if S == mask jump lb */  \
         mxjqx_rx(W(PS), mask, lb)

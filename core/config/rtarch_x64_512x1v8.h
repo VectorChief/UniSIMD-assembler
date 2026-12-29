@@ -767,14 +767,16 @@
 #define mxmqx_rr(PD, XS)                                                    \
         mxmqx_ld(W(PD), W(XS), Mebp, inf_GPC07)
 
-/* mxj (jump to lb) if (S satisfies mask condition) */
-
-/* #define mkxwx_rx(RD)                    (defined in 32_512-bit header) */
+/* mxj (jump to lb) if (S satisfies mask condition) - NONE, FULL */
 
 #define mxjqx_rx(PS, mask, lb)   /* destroys Reax, if S == mask jump lb */  \
-        mkxwx_rx(Reax, W(PS))                                               \
+        mkxzx_rx(Reax, W(PS))                                               \
         cmpwx_ri(Reax, IH(S0(mask, 64, K)))                                 \
         jeqxx_lb(lb)
+
+#define mkxzx_rx(RD, PS)     /* not portable, do not use outside */         \
+        VEX(RXB(RD),       0,    0x00, 0, 1, 1) EMITB(0x93)                 \
+        MRM(REG(RD),    0x03, REG(PS))
 
 /* mov (D = S), predicated */
 
