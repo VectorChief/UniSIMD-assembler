@@ -915,6 +915,74 @@
         EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
         EMITW(0x10000500 | MXM(REG(XD), REG(XS), TmmM))
 
+#if RT_P64 >= 10 /* only on P10 and beyond */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
+
+#define divvx_rr(XG, XS)                                                    \
+        divvx3rr(W(XG), W(XG), W(XS))
+
+#define divvx_ld(XG, MS, DS)                                                \
+        divvx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divvx3rr(XD, XS, XT)                                                \
+        EMITW(0x1000000B | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define divvx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x1000000B | MXM(REG(XD), REG(XS), TmmM))
+
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
+
+#define divvn_rr(XG, XS)                                                    \
+        divvn3rr(W(XG), W(XG), W(XS))
+
+#define divvn_ld(XG, MS, DS)                                                \
+        divvn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divvn3rr(XD, XS, XT)                                                \
+        EMITW(0x1000010B | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define divvn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x1000010B | MXM(REG(XD), REG(XS), TmmM))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
+
+#define remvx_rr(XG, XS)                                                    \
+        remvx3rr(W(XG), W(XG), W(XS))
+
+#define remvx_ld(XG, MS, DS)                                                \
+        remvx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remvx3rr(XD, XS, XT)                                                \
+        EMITW(0x1000060B | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define remvx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x1000060B | MXM(REG(XD), REG(XS), TmmM))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
+
+#define remvn_rr(XG, XS)                                                    \
+        remvn3rr(W(XG), W(XG), W(XS))
+
+#define remvn_ld(XG, MS, DS)                                                \
+        remvn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remvn3rr(XD, XS, XT)                                                \
+        EMITW(0x1000070B | MXM(REG(XD), REG(XS), REG(XT)))
+
+#define remvn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), C2(DT), EMPTY2)   \
+        EMITW(0x00000000 | MPM(TmmM,    MOD(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMITW(0x1000070B | MXM(REG(XD), REG(XS), TmmM))
+
+#endif /* RT_P64 >= 10 */
+
 /* shl (G = G << S), (D = S << T) if (#D != #T) - plain, unsigned
  * for maximum compatibility: shift count must be modulo elem-size */
 

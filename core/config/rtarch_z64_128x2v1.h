@@ -1097,6 +1097,105 @@
         EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
         EMIT6(MXM(0xA2, RYG(XD),RYG(XS),   TmmM, 0x03))
 
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
+
+#undef  divdx_rr
+#undef  divdx_ld
+#undef  divdx3rr
+#undef  divdx3ld
+
+#define divdx_rr(XG, XS)                                                    \
+        divdx3rr(W(XG), W(XG), W(XS))
+
+#define divdx_ld(XG, MS, DS)                                                \
+        divdx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divdx3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),REG(XT), 0x03))                     \
+        EMIT6(MWM(0xB0, RYG(XD),RYG(XS),RYG(XT), 0x03))
+
+#define divdx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),   TmmM, 0x03))                     \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB0, RYG(XD),RYG(XS),   TmmM, 0x03))
+
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
+
+#undef  divdn_rr
+#undef  divdn_ld
+#undef  divdn3rr
+#undef  divdn3ld
+
+#define divdn_rr(XG, XS)                                                    \
+        divdn3rr(W(XG), W(XG), W(XS))
+
+#define divdn_ld(XG, MS, DS)                                                \
+        divdn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divdn3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),REG(XT), 0x03))                     \
+        EMIT6(MWM(0xB2, RYG(XD),RYG(XS),RYG(XT), 0x03))
+
+#define divdn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),   TmmM, 0x03))                     \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB2, RYG(XD),RYG(XS),   TmmM, 0x03))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
+
+#undef  remdx_rr
+#undef  remdx_ld
+#undef  remdx3rr
+#undef  remdx3ld
+
+#define remdx_rr(XG, XS)                                                    \
+        remdx3rr(W(XG), W(XG), W(XS))
+
+#define remdx_ld(XG, MS, DS)                                                \
+        remdx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remdx3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),REG(XT), 0x03))                     \
+        EMIT6(MWM(0xB1, RYG(XD),RYG(XS),RYG(XT), 0x03))
+
+#define remdx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),   TmmM, 0x03))                     \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB1, RYG(XD),RYG(XS),   TmmM, 0x03))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
+
+#undef  remdn_rr
+#undef  remdn_ld
+#undef  remdn3rr
+#undef  remdn3ld
+
+#define remdn_rr(XG, XS)                                                    \
+        remdn3rr(W(XG), W(XG), W(XS))
+
+#define remdn_ld(XG, MS, DS)                                                \
+        remdn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remdn3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),REG(XT), 0x03))                     \
+        EMIT6(MWM(0xB3, RYG(XD),RYG(XS),RYG(XT), 0x03))
+
+#define remdn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),   TmmM, 0x03))                     \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB3, RYG(XD),RYG(XS),   TmmM, 0x03))
+
 #else /* RT_Z64 >= 17 */
 
 #define muldx_rr(XG, XS)                                                    \
@@ -1133,10 +1232,10 @@
         stack_ld(Recx)                                                      \
         movdx_ld(W(XD), Mebp, inf_SCR01(0))
 
-#endif /* RT_Z64 >= 17 */
-
         /* div, rem are defined in rtbase.h
          * under "COMMON SIMD INSTRUCTIONS" section */
+
+#endif /* RT_Z64 >= 17 */
 
 /* shl (G = G << S), (D = S << T) if (#D != #T) - plain, unsigned
  * for maximum compatibility: shift count must be modulo elem-size */

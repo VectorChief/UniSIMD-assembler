@@ -1280,6 +1280,100 @@
 #define shrwnZmr(MG, DG, RS)                                                \
         shrwnZst(W(RS), W(MG), W(DG))
 
+/* rol (G = G << S | G >> 32 - S)
+ * set-flags: undefined (*_*), yes (*Z*)
+ * for maximum compatibility: shift count must be modulo elem-size */
+
+#define rolwx_rx(RG)                     /* reads Recx for shift count */   \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    TEcx))                     \
+        EMITW(0x1AC02C00 | MRM(REG(RG), REG(RG), TIxx))
+
+#define rolwx_mx(MG, DG)                 /* reads Recx for shift count */   \
+        AUW(SIB(MG),  EMPTY,  EMPTY,    MOD(MG), VAL(DG), C1(DG), EMPTY2)   \
+        EMITW(0xB8400000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    TEcx))                     \
+        EMITW(0x1AC02C00 | MRM(TMxx,    TMxx,    TIxx))                     \
+        EMITW(0xB8000000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))
+
+#define rolwx_ri(RG, IS)                                                    \
+        EMITW(0x13800000 | MRM(REG(RG), REG(RG), REG(RG)) |                 \
+                                        (-VAL(IS)&0x1F)<<10)
+
+#define rolwx_mi(MG, DG, IS)                                                \
+        AUW(SIB(MG),  EMPTY,  EMPTY,    MOD(MG), VAL(DG), C1(DG), EMPTY2)   \
+        EMITW(0xB8400000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x13800000 | MRM(TMxx,    TMxx,    TMxx) |(-VAL(IS)&0x1F)<<10)\
+        EMITW(0xB8000000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))
+
+#define rolwx_rr(RG, RS)       /* Recx cannot be used as first operand */   \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    REG(RS)))                  \
+        EMITW(0x1AC02C00 | MRM(REG(RG), REG(RG), TIxx))
+
+#define rolwx_ld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C1(DS), EMPTY2)   \
+        EMITW(0xB8400000 | MDM(TMxx,    MOD(MS), VAL(DS), B1(DS), P1(DS)))  \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    TMxx))                     \
+        EMITW(0x1AC02C00 | MRM(REG(RG), REG(RG), TIxx))
+
+#define rolwx_st(RS, MG, DG)                                                \
+        AUW(SIB(MG),  EMPTY,  EMPTY,    MOD(MG), VAL(DG), C1(DG), EMPTY2)   \
+        EMITW(0xB8400000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    REG(RS)))                  \
+        EMITW(0x1AC02C00 | MRM(TMxx,    TMxx,    TIxx))                     \
+        EMITW(0xB8000000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))
+
+#define rolwx_mr(MG, DG, RS)                                                \
+        rolwx_st(W(RS), W(MG), W(DG))
+
+
+#define rolwxZrx(RG)                     /* reads Recx for shift count */   \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    TEcx))                     \
+        EMITW(0x1AC02C00 | MRM(REG(RG), REG(RG), TIxx))                     \
+        EMITW(0x71000000 | REG(RG) << 5)               /* <- set flags (Z) */
+
+#define rolwxZmx(MG, DG)                 /* reads Recx for shift count */   \
+        AUW(SIB(MG),  EMPTY,  EMPTY,    MOD(MG), VAL(DG), C1(DG), EMPTY2)   \
+        EMITW(0xB8400000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    TEcx))                     \
+        EMITW(0x1AC02C00 | MRM(TMxx,    TMxx,    TIxx))                     \
+        EMITW(0xB8000000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x71000000 | TMxx << 5)                  /* <- set flags (Z) */
+
+#define rolwxZri(RG, IS)                                                    \
+        EMITW(0x13800000 | MRM(REG(RG), REG(RG), REG(RG)) |                 \
+                                        (-VAL(IS)&0x1F)<<10)                \
+        EMITW(0x71000000 | REG(RG) << 5)               /* <- set flags (Z) */
+
+#define rolwxZmi(MG, DG, IS)                                                \
+        AUW(SIB(MG),  EMPTY,  EMPTY,    MOD(MG), VAL(DG), C1(DG), EMPTY2)   \
+        EMITW(0xB8400000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x13800000 | MRM(TMxx,    TMxx,    TMxx) |(-VAL(IS)&0x1F)<<10)\
+        EMITW(0xB8000000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x71000000 | TMxx << 5)                  /* <- set flags (Z) */
+
+#define rolwxZrr(RG, RS)       /* Recx cannot be used as first operand */   \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    REG(RS)))                  \
+        EMITW(0x1AC02C00 | MRM(REG(RG), REG(RG), TIxx))                     \
+        EMITW(0x71000000 | REG(RG) << 5)               /* <- set flags (Z) */
+
+#define rolwxZld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), C1(DS), EMPTY2)   \
+        EMITW(0xB8400000 | MDM(TMxx,    MOD(MS), VAL(DS), B1(DS), P1(DS)))  \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    TMxx))                     \
+        EMITW(0x1AC02C00 | MRM(REG(RG), REG(RG), TIxx))                     \
+        EMITW(0x71000000 | REG(RG) << 5)               /* <- set flags (Z) */
+
+#define rolwxZst(RS, MG, DG)                                                \
+        AUW(SIB(MG),  EMPTY,  EMPTY,    MOD(MG), VAL(DG), C1(DG), EMPTY2)   \
+        EMITW(0xB8400000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x4B000000 | MRM(TIxx,    TZxx,    REG(RS)))                  \
+        EMITW(0x1AC02C00 | MRM(TMxx,    TMxx,    TIxx))                     \
+        EMITW(0xB8000000 | MDM(TMxx,    MOD(MG), VAL(DG), B1(DG), P1(DG)))  \
+        EMITW(0x71000000 | TMxx << 5)                  /* <- set flags (Z) */
+
+#define rolwxZmr(MG, DG, RS)                                                \
+        rolwxZst(W(RS), W(MG), W(DG))
+
 /* ror (G = G >> S | G << 32 - S)
  * set-flags: undefined (*_*), yes (*Z*)
  * for maximum compatibility: shift count must be modulo elem-size */

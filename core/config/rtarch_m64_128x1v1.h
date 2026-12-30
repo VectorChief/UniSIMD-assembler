@@ -926,7 +926,10 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VAL(DT), B4(DT), P2(DT)))  \
         EMITW(0x78600012 | MXM(REG(XD), REG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #undef  divjx_rr
 #undef  divjx_ld
@@ -947,7 +950,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VAL(DT), B4(DT), P2(DT)))  \
         EMITW(0x7AE00012 | MXM(REG(XD), REG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #undef  divjn_rr
 #undef  divjn_ld
@@ -968,7 +971,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VAL(DT), B4(DT), P2(DT)))  \
         EMITW(0x7A600012 | MXM(REG(XD), REG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #undef  remjx_rr
 #undef  remjx_ld
@@ -989,7 +992,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VAL(DT), B4(DT), P2(DT)))  \
         EMITW(0x7BE00012 | MXM(REG(XD), REG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #undef  remjn_rr
 #undef  remjn_ld

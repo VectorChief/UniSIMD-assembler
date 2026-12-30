@@ -903,7 +903,87 @@
         EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
         EMIT6(MXM(0xA2, RYG(XD),RYG(XS),   TmmM, 0x04))
 
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
+
+#define divux_rr(XG, XS)                                                    \
+        divux3rr(W(XG), W(XG), W(XS))
+
+#define divux_ld(XG, MS, DS)                                                \
+        divux3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divux3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),REG(XT), 0x04))                     \
+        EMIT6(MWM(0xB0, RYG(XD),RYG(XS),RYG(XT), 0x04))
+
+#define divux3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),   TmmM, 0x04))                     \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB0, RYG(XD),RYG(XS),   TmmM, 0x04))
+
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
+
+#define divun_rr(XG, XS)                                                    \
+        divun3rr(W(XG), W(XG), W(XS))
+
+#define divun_ld(XG, MS, DS)                                                \
+        divun3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divun3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),REG(XT), 0x04))                     \
+        EMIT6(MWM(0xB2, RYG(XD),RYG(XS),RYG(XT), 0x04))
+
+#define divun3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),   TmmM, 0x04))                     \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB2, RYG(XD),RYG(XS),   TmmM, 0x04))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
+
+#define remux_rr(XG, XS)                                                    \
+        remux3rr(W(XG), W(XG), W(XS))
+
+#define remux_ld(XG, MS, DS)                                                \
+        remux3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remux3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),REG(XT), 0x04))                     \
+        EMIT6(MWM(0xB1, RYG(XD),RYG(XS),RYG(XT), 0x04))
+
+#define remux3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),   TmmM, 0x04))                     \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB1, RYG(XD),RYG(XS),   TmmM, 0x04))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
+
+#define remun_rr(XG, XS)                                                    \
+        remun3rr(W(XG), W(XG), W(XS))
+
+#define remun_ld(XG, MS, DS)                                                \
+        remun3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remun3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),REG(XT), 0x04))                     \
+        EMIT6(MWM(0xB3, RYG(XD),RYG(XS),RYG(XT), 0x04))
+
+#define remun3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),   TmmM, 0x04))                     \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VYL(DT), B2(DT), L2(DT)))  \
+        EMIT6(MWM(0xB3, RYG(XD),RYG(XS),   TmmM, 0x04))
+
+#endif /* RT_Z64 >= 17 */
+
 /*****************   packed quad-precision integer compare   ******************/
+
+#if RT_Z64 >= 17 /* only on z17 and beyond */
 
 /* min (G = G < S ? G : S), (D = S < T ? S : T) if (#D != #T), unsigned */
 

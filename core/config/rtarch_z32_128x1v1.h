@@ -1037,6 +1037,94 @@
         /* div, rem are defined in rtbase.h
          * under "COMMON SIMD INSTRUCTIONS" section */
 
+#if RT_Z64 >= 17 /* only on z17 and beyond */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
+
+#undef  divix_rr
+#undef  divix_ld
+#undef  divix3rr
+#undef  divix3ld
+
+#define divix_rr(XG, XS)                                                    \
+        divix3rr(W(XG), W(XG), W(XS))
+
+#define divix_ld(XG, MS, DS)                                                \
+        divix3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divix3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),REG(XT), 0x02))
+
+#define divix3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),   TmmM, 0x02))
+
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
+
+#undef  divin_rr
+#undef  divin_ld
+#undef  divin3rr
+#undef  divin3ld
+
+#define divin_rr(XG, XS)                                                    \
+        divin3rr(W(XG), W(XG), W(XS))
+
+#define divin_ld(XG, MS, DS)                                                \
+        divin3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divin3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),REG(XT), 0x02))
+
+#define divin3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),   TmmM, 0x02))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
+
+#undef  remix_rr
+#undef  remix_ld
+#undef  remix3rr
+#undef  remix3ld
+
+#define remix_rr(XG, XS)                                                    \
+        remix3rr(W(XG), W(XG), W(XS))
+
+#define remix_ld(XG, MS, DS)                                                \
+        remix3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remix3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),REG(XT), 0x02))
+
+#define remix3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),   TmmM, 0x02))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
+
+#undef  remin_rr
+#undef  remin_ld
+#undef  remin3rr
+#undef  remin3ld
+
+#define remin_rr(XG, XS)                                                    \
+        remin3rr(W(XG), W(XG), W(XS))
+
+#define remin_ld(XG, MS, DS)                                                \
+        remin3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remin3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),REG(XT), 0x02))
+
+#define remin3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),   TmmM, 0x02))
+
+#endif /* RT_Z64 >= 17 */
+
 /* shl (G = G << S), (D = S << T) if (#D != #T) - plain, unsigned
  * for maximum compatibility: shift count must be modulo elem-size */
 

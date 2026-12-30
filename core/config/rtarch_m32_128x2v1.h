@@ -1108,7 +1108,10 @@
     SJF(EMITW(0x7AB10002 | MXM(TmmM,    TmmM,    0x00)))                    \
         EMITW(0x78400012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #undef  divcx_rr
 #undef  divcx_ld
@@ -1134,7 +1137,7 @@
     SJF(EMITW(0x7AB10002 | MXM(TmmM,    TmmM,    0x00)))                    \
         EMITW(0x7AC00012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #undef  divcn_rr
 #undef  divcn_ld
@@ -1160,7 +1163,7 @@
     SJF(EMITW(0x7AB10002 | MXM(TmmM,    TmmM,    0x00)))                    \
         EMITW(0x7A400012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #undef  remcx_rr
 #undef  remcx_ld
@@ -1186,7 +1189,7 @@
     SJF(EMITW(0x7AB10002 | MXM(TmmM,    TmmM,    0x00)))                    \
         EMITW(0x7BC00012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #undef  remcn_rr
 #undef  remcn_ld

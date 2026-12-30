@@ -1314,6 +1314,75 @@
 #define shrwnZmr(MG, DG, RS)                                                \
         shrwnZst(W(RS), W(MG), W(DG))
 
+/* rol (G = G << S | G >> 32 - S)
+ * set-flags: undefined (*_*), yes (*Z*)
+ * for maximum compatibility: shift count must be modulo elem-size */
+
+#define rolwx_rx(RG)                     /* reads Recx for shift count */   \
+        rolwxZrx(W(RG))
+
+#define rolwx_mx(MG, DG)                 /* reads Recx for shift count */   \
+        rolwxZmx(W(MG), W(DG))
+
+#define rolwx_ri(RG, IS)                                                    \
+        rolwxZri(W(RG), W(IS))
+
+#define rolwx_mi(MG, DG, IS)                                                \
+        rolwxZmi(W(MG), W(DG), W(IS))
+
+#define rolwx_rr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolwxZrr(W(RG), W(RS))
+
+#define rolwx_ld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolwxZld(W(RG), W(MS), W(DS))
+
+#define rolwx_st(RS, MG, DG)                                                \
+        rolwxZst(W(RS), W(MG), W(DG))
+
+#define rolwx_mr(MG, DG, RS)                                                \
+        rolwx_st(W(RS), W(MG), W(DG))
+
+
+#define rolwxZrx(RG)                     /* reads Recx for shift count */   \
+        REX(0,       RXB(RG)) EMITB(0xD3)                                   \
+        MRM(0x00,    MOD(RG), REG(RG))                                      \
+
+#define rolwxZmx(MG, DG)                 /* reads Recx for shift count */   \
+    ADR REX(0,       RXB(MG)) EMITB(0xD3)                                   \
+        MRM(0x00,    MOD(MG), REG(MG))                                      \
+        AUX(SIB(MG), CMD(DG), EMPTY)
+
+#define rolwxZri(RG, IS)                                                    \
+        REX(0,       RXB(RG)) EMITB(0xC1)                                   \
+        MRM(0x00,    MOD(RG), REG(RG))                                      \
+        AUX(EMPTY,   EMPTY,   EMITB(VAL(IS) & 0x1F))
+
+#define rolwxZmi(MG, DG, IS)                                                \
+    ADR REX(0,       RXB(MG)) EMITB(0xC1)                                   \
+        MRM(0x00,    MOD(MG), REG(MG))                                      \
+        AUX(SIB(MG), CMD(DG), EMITB(VAL(IS) & 0x1F))
+
+#define rolwxZrr(RG, RS)       /* Recx cannot be used as first operand */   \
+        stack_st(Recx)                                                      \
+        movwx_rr(Recx, W(RS))                                               \
+        rolwxZrx(W(RG))                                                     \
+        stack_ld(Recx)
+
+#define rolwxZld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        stack_st(Recx)                                                      \
+        movwx_ld(Recx, W(MS), W(DS))                                        \
+        rolwxZrx(W(RG))                                                     \
+        stack_ld(Recx)
+
+#define rolwxZst(RS, MG, DG)                                                \
+        stack_st(Recx)                                                      \
+        movwx_rr(Recx, W(RS))                                               \
+        rolwxZmx(W(MG), W(DG))                                              \
+        stack_ld(Recx)
+
+#define rolwxZmr(MG, DG, RS)                                                \
+        rolwxZst(W(RS), W(MG), W(DG))
+
 /* ror (G = G >> S | G << 32 - S)
  * set-flags: undefined (*_*), yes (*Z*)
  * for maximum compatibility: shift count must be modulo elem-size */

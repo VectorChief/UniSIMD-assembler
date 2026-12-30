@@ -406,7 +406,10 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VYL(DT), B4(DT), L2(DT)))  \
         EMITW(0x78200012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #undef  divax_rr
 #undef  divax_ld
@@ -430,7 +433,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VYL(DT), B4(DT), L2(DT)))  \
         EMITW(0x7AA00012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #undef  divan_rr
 #undef  divan_ld
@@ -454,7 +457,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VYL(DT), B4(DT), L2(DT)))  \
         EMITW(0x7A200012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #undef  remax_rr
 #undef  remax_ld
@@ -478,7 +481,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VYL(DT), B4(DT), L2(DT)))  \
         EMITW(0x7BA00012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #undef  reman_rr
 #undef  reman_ld
@@ -1075,7 +1078,10 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VYL(DT), B4(DT), L2(DT)))  \
         EMITW(0x78000012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #undef  divab_rr
 #undef  divab_ld
@@ -1099,7 +1105,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VYL(DT), B4(DT), L2(DT)))  \
         EMITW(0x7A800012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #undef  divac_rr
 #undef  divac_ld
@@ -1123,7 +1129,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VYL(DT), B4(DT), L2(DT)))  \
         EMITW(0x7A000012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #undef  remab_rr
 #undef  remab_ld
@@ -1147,7 +1153,7 @@
         EMITW(0x78000023 | MPM(TmmM,    MOD(MT), VYL(DT), B4(DT), L2(DT)))  \
         EMITW(0x7B800012 | MXM(RYG(XD), RYG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #undef  remac_rr
 #undef  remac_ld

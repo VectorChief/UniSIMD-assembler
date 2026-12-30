@@ -56,11 +56,15 @@
 
 /**** var-len **** (cbr/cbe/cbs/...) with fixed-32-bit element ****************/
 /**** 256-bit **** (cbr/cbe/cbs/...) with fixed-32-bit element ****************/
+/**** 256-bit **** (vertical-int-div/rem SIMD) with fixed-byte-sized element **/
 /**** 128-bit **** (cbr/cbe/cbs/...) with fixed-32-bit element ****************/
+/**** 128-bit **** (vertical-int-div/rem SIMD) with fixed-byte-sized element **/
 
 /**** var-len **** (cbr/cbe/cbs/...) with fixed-64-bit element ****************/
 /**** 256-bit **** (cbr/cbe/cbs/...) with fixed-64-bit element ****************/
+/**** 256-bit **** (vertical-int-div/rem SIMD) with fixed-half-sized element **/
 /**** 128-bit **** (cbr/cbe/cbs/...) with fixed-64-bit element ****************/
+/**** 128-bit **** (vertical-int-div/rem SIMD) with fixed-half-sized element **/
 
 /**** var-len **** (horizontal SIMD) with fixed-32-bit element ****************/
 /**** 2K8-bit **** (vertical-int-div/rem SIMD) with fixed-32-bit element ******/
@@ -1637,6 +1641,748 @@ rt_si32 from_mask(rt_si32 mask)
         mulcs_rr(W(X2), W(X1))                                              \
         subcs_rr(W(XG), W(X2))
 
+/**** 256-bit **** (vertical-int-div/rem SIMD) with fixed-byte-sized element **/
+
+#define divab_rr(XG, XS) /* vertical integer div, unsigned */               \
+        divab3rr(W(XG), W(XG), W(XS))
+
+#define divab_ld(XG, MS, DS)                                                \
+        divab3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divab3rr(XD, XS, XT)                                                \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        divab_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divab3ld(XD, XS, MT, DT)                                            \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_ld(W(XD), W(MT), W(DT))                                       \
+        movax_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        divab_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divab_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x00))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x01))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x01))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x01))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x02))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x03))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x03))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x03))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x04))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x05))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x05))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x05))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x06))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x07))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x07))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x07))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x08))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x09))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x09))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x09))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0B))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0D))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0F))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0F))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x10))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x10))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x10))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x11))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x11))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x11))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x12))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x12))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x12))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x13))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x13))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x13))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x14))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x14))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x14))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x15))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x15))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x15))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x16))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x16))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x16))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x17))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x17))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x17))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x18))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x18))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x18))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x19))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x19))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x19))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1A))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1B))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1C))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1D))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1E))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1F))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1F))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define divac_rr(XG, XS) /* vertical integer div, signed */                 \
+        divac3rr(W(XG), W(XG), W(XS))
+
+#define divac_ld(XG, MS, DS)                                                \
+        divac3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divac3rr(XD, XS, XT)                                                \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        divac_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divac3ld(XD, XS, MT, DT)                                            \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_ld(W(XD), W(MT), W(DT))                                       \
+        movax_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        divac_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divac_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x00))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x01))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x01))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x01))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x02))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x03))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x03))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x03))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x04))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x05))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x05))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x05))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x06))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x07))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x07))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x07))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x08))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x09))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x09))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x09))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0B))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0D))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0F))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0F))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x10))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x10))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x10))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x11))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x11))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x11))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x12))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x12))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x12))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x13))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x13))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x13))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x14))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x14))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x14))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x15))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x15))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x15))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x16))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x16))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x16))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x17))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x17))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x17))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x18))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x18))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x18))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x19))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x19))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x19))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1A))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1B))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1C))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1D))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1E))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1F))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1F))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define remab_rr(XG, XS) /* vertical integer rem, unsigned */               \
+        remab3rr(W(XG), W(XG), W(XS))
+
+#define remab_ld(XG, MS, DS)                                                \
+        remab3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remab3rr(XD, XS, XT)                                                \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        remab_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remab3ld(XD, XS, MT, DT)                                            \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_ld(W(XD), W(MT), W(DT))                                       \
+        movax_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        remab_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remab_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x00))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x00))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x01))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x01))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x01))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x01))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x02))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x02))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x03))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x03))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x03))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x03))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x04))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x04))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x05))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x05))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x05))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x05))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x06))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x06))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x07))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x07))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x07))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x07))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x08))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x08))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x09))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x09))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x09))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x09))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0B))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0B))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0D))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0D))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0F))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0F))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0F))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x10))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x10))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x10))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x10))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x11))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x11))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x11))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x11))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x12))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x12))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x12))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x12))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x13))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x13))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x13))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x13))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x14))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x14))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x14))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x14))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x15))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x15))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x15))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x15))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x16))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x16))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x16))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x16))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x17))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x17))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x17))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x17))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x18))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x18))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x18))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x18))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x19))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x19))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x19))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x19))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1A))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1A))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x1A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1B))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1B))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x1B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1C))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1C))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x1C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1D))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1D))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x1D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1E))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1E))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x1E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1F))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x1F))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x1F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1F))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define remac_rr(XG, XS) /* vertical integer rem, signed */                 \
+        remac3rr(W(XG), W(XG), W(XS))
+
+#define remac_ld(XG, MS, DS)                                                \
+        remac3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remac3rr(XD, XS, XT)                                                \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        remac_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remac3ld(XD, XS, MT, DT)                                            \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_ld(W(XD), W(MT), W(DT))                                       \
+        movax_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        remac_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remac_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x00))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x00))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x01))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x01))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x01))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x01))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x02))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x02))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x03))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x03))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x03))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x03))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x04))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x04))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x05))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x05))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x05))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x05))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x06))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x06))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x07))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x07))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x07))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x07))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x08))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x08))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x09))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x09))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x09))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x09))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0B))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0B))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0D))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0D))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0F))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0F))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0F))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x10))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x10))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x10))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x10))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x11))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x11))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x11))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x11))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x12))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x12))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x12))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x12))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x13))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x13))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x13))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x13))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x14))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x14))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x14))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x14))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x15))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x15))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x15))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x15))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x16))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x16))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x16))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x16))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x17))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x17))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x17))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x17))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x18))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x18))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x18))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x18))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x19))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x19))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x19))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x19))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1A))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1A))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x1A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1B))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1B))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x1B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1C))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1C))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x1C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1D))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1D))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x1D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1E))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1E))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x1E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x1F))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x1F))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x1F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x1F))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
 /******************************************************************************/
 /**** 128-bit **** (cbr/cbe/cbs/...) with fixed-32-bit element ****************/
 /******************************************************************************/
@@ -1687,6 +2433,428 @@ rt_si32 from_mask(rt_si32 mask)
         subis_rr(W(X2), W(XS))                                              \
         mulis_rr(W(X2), W(X1))                                              \
         subis_rr(W(XG), W(X2))
+
+/**** 128-bit **** (vertical-int-div/rem SIMD) with fixed-byte-sized element **/
+
+#define divgb_rr(XG, XS) /* vertical integer div, unsigned */               \
+        divgb3rr(W(XG), W(XG), W(XS))
+
+#define divgb_ld(XG, MS, DS)                                                \
+        divgb3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divgb3rr(XD, XS, XT)                                                \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        divgb_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divgb3ld(XD, XS, MT, DT)                                            \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_ld(W(XD), W(MT), W(DT))                                       \
+        movgx_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        divgb_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divgb_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x00))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x01))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x01))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x01))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x02))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x03))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x03))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x03))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x04))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x05))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x05))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x05))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x06))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x07))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x07))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x07))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x08))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x09))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x09))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x09))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0B))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0D))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0F))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0F))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define divgc_rr(XG, XS) /* vertical integer div, signed */                 \
+        divgc3rr(W(XG), W(XG), W(XS))
+
+#define divgc_ld(XG, MS, DS)                                                \
+        divgc3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divgc3rr(XD, XS, XT)                                                \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        divgc_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divgc3ld(XD, XS, MT, DT)                                            \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_ld(W(XD), W(MT), W(DT))                                       \
+        movgx_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        divgc_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divgc_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x00))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x01))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x01))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x01))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x02))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x03))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x03))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x03))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x04))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x05))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x05))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x05))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x06))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x07))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x07))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x07))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x08))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x09))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x09))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x09))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0B))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0D))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0F))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0F))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define remgb_rr(XG, XS) /* vertical integer rem, unsigned */               \
+        remgb3rr(W(XG), W(XG), W(XS))
+
+#define remgb_ld(XG, MS, DS)                                                \
+        remgb3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remgb3rr(XD, XS, XT)                                                \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        remgb_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remgb3ld(XD, XS, MT, DT)                                            \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_ld(W(XD), W(MT), W(DT))                                       \
+        movgx_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        remgb_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remgb_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x00))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x00))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x01))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x01))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x01))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x01))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x02))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x02))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x03))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x03))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x03))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x03))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x04))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x04))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x05))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x05))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x05))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x05))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x06))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x06))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x07))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x07))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x07))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x07))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x08))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x08))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x09))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x09))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x09))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x09))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0B))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0B))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0D))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0D))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0F))                               \
+        prebx_xx() /* Redx <- 0 */                                          \
+        rembx_xx() /* prep  rem */                                          \
+        divbx_xm(Mebp, inf_SCR02(0x0F))                                     \
+        rembx_xm(Mebp, inf_SCR02(0x0F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0F))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define remgc_rr(XG, XS) /* vertical integer rem, signed */                 \
+        remgc3rr(W(XG), W(XG), W(XS))
+
+#define remgc_ld(XG, MS, DS)                                                \
+        remgc3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remgc3rr(XD, XS, XT)                                                \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        remgc_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remgc3ld(XD, XS, MT, DT)                                            \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_ld(W(XD), W(MT), W(DT))                                       \
+        movgx_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        remgc_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remgc_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x00))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x00))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x01))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x01))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x01))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x01))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x02))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x02))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x03))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x03))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x03))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x03))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x04))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x04))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x05))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x05))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x05))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x05))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x06))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x06))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x07))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x07))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x07))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x07))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x08))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x08))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x09))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x09))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x09))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x09))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0B))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0B))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0B))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0B))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0D))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0D))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0D))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0D))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movbx_ld(Reax, Mebp, inf_SCR01(0x0F))                               \
+        prebn_xx() /* Redx <- 0 */                                          \
+        rembn_xx() /* prep  rem */                                          \
+        divbn_xm(Mebp, inf_SCR02(0x0F))                                     \
+        rembn_xm(Mebp, inf_SCR02(0x0F))                                     \
+        movbx_st(Reax, Mebp, inf_SCR01(0x0F))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
 
 /******************************************************************************/
 /**** var-len **** (cbr/cbe/cbs/...) with fixed-64-bit element ****************/
@@ -1794,6 +2962,428 @@ rt_si32 from_mask(rt_si32 mask)
         mulds_rr(W(X2), W(X1))                                              \
         subds_rr(W(XG), W(X2))
 
+/**** 256-bit **** (vertical-int-div/rem SIMD) with fixed-half-sized element **/
+
+#define divax_rr(XG, XS) /* vertical integer div, unsigned */               \
+        divax3rr(W(XG), W(XG), W(XS))
+
+#define divax_ld(XG, MS, DS)                                                \
+        divax3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divax3rr(XD, XS, XT)                                                \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        divax_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divax3ld(XD, XS, MT, DT)                                            \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_ld(W(XD), W(MT), W(DT))                                       \
+        movax_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        divax_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divax_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x00))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x02))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x04))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x06))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x08))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x10))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x10))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x10))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x12))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x12))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x12))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x14))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x14))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x14))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x16))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x16))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x16))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x18))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x18))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x18))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1A))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x1A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1C))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x1C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1E))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x1E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1E))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define divan_rr(XG, XS) /* vertical integer div, signed */                 \
+        divan3rr(W(XG), W(XG), W(XS))
+
+#define divan_ld(XG, MS, DS)                                                \
+        divan3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divan3rr(XD, XS, XT)                                                \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        divan_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divan3ld(XD, XS, MT, DT)                                            \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_ld(W(XD), W(MT), W(DT))                                       \
+        movax_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        divan_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divan_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x00))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x02))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x04))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x06))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x08))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x10))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x10))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x10))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x12))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x12))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x12))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x14))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x14))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x14))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x16))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x16))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x16))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x18))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x18))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x18))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1A))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x1A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1C))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x1C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1E))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x1E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1E))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define remax_rr(XG, XS) /* vertical integer rem, unsigned */               \
+        remax3rr(W(XG), W(XG), W(XS))
+
+#define remax_ld(XG, MS, DS)                                                \
+        remax3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remax3rr(XD, XS, XT)                                                \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        remax_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remax3ld(XD, XS, MT, DT)                                            \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_ld(W(XD), W(MT), W(DT))                                       \
+        movax_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        remax_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remax_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x00))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x00))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x02))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x02))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x04))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x04))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x06))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x06))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x08))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x08))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x10))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x10))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x10))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x10))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x12))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x12))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x12))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x12))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x14))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x14))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x14))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x14))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x16))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x16))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x16))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x16))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x18))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x18))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x18))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x18))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1A))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x1A))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x1A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1C))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x1C))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x1C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1E))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x1E))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x1E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1E))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define reman_rr(XG, XS) /* vertical integer rem, signed */                 \
+        reman3rr(W(XG), W(XG), W(XS))
+
+#define reman_ld(XG, MS, DS)                                                \
+        reman3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define reman3rr(XD, XS, XT)                                                \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        reman_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define reman3ld(XD, XS, MT, DT)                                            \
+        movax_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movax_ld(W(XD), W(MT), W(DT))                                       \
+        movax_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        reman_xx()                                                          \
+        movax_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define reman_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x00))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x00))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x02))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x02))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x04))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x04))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x06))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x06))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x08))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x08))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x10))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x10))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x10))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x10))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x12))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x12))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x12))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x12))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x14))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x14))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x14))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x14))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x16))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x16))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x16))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x16))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x18))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x18))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x18))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x18))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1A))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x1A))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x1A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1C))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x1C))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x1C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x1E))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x1E))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x1E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x1E))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
 /******************************************************************************/
 /**** 128-bit **** (cbr/cbe/cbs/...) with fixed-64-bit element ****************/
 /******************************************************************************/
@@ -1844,6 +3434,268 @@ rt_si32 from_mask(rt_si32 mask)
         subjs_rr(W(X2), W(XS))                                              \
         muljs_rr(W(X2), W(X1))                                              \
         subjs_rr(W(XG), W(X2))
+
+/**** 128-bit **** (vertical-int-div/rem SIMD) with fixed-half-sized element **/
+
+#define divgx_rr(XG, XS) /* vertical integer div, unsigned */               \
+        divgx3rr(W(XG), W(XG), W(XS))
+
+#define divgx_ld(XG, MS, DS)                                                \
+        divgx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divgx3rr(XD, XS, XT)                                                \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        divgx_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divgx3ld(XD, XS, MT, DT)                                            \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_ld(W(XD), W(MT), W(DT))                                       \
+        movgx_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        divgx_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divgx_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x00))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x02))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x04))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x06))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x08))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define divgn_rr(XG, XS) /* vertical integer div, signed */                 \
+        divgn3rr(W(XG), W(XG), W(XS))
+
+#define divgn_ld(XG, MS, DS)                                                \
+        divgn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divgn3rr(XD, XS, XT)                                                \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        divgn_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divgn3ld(XD, XS, MT, DT)                                            \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_ld(W(XD), W(MT), W(DT))                                       \
+        movgx_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        divgn_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define divgn_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x00))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x02))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x04))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x06))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x08))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define remgx_rr(XG, XS) /* vertical integer rem, unsigned */               \
+        remgx3rr(W(XG), W(XG), W(XS))
+
+#define remgx_ld(XG, MS, DS)                                                \
+        remgx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remgx3rr(XD, XS, XT)                                                \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        remgx_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remgx3ld(XD, XS, MT, DT)                                            \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_ld(W(XD), W(MT), W(DT))                                       \
+        movgx_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        remgx_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remgx_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x00))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x00))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x02))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x02))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x04))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x04))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x06))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x06))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x08))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x08))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prehx_xx() /* Redx <- 0 */                                          \
+        remhx_xx() /* prep  rem */                                          \
+        divhx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        remhx_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
+
+#define remgn_rr(XG, XS) /* vertical integer rem, signed */                 \
+        remgn3rr(W(XG), W(XG), W(XS))
+
+#define remgn_ld(XG, MS, DS)                                                \
+        remgn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remgn3rr(XD, XS, XT)                                                \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_st(W(XT), Mebp, inf_SCR02(0))                                 \
+        remgn_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remgn3ld(XD, XS, MT, DT)                                            \
+        movgx_st(W(XS), Mebp, inf_SCR01(0))                                 \
+        movgx_ld(W(XD), W(MT), W(DT))                                       \
+        movgx_st(W(XD), Mebp, inf_SCR02(0))                                 \
+        remgn_xx()                                                          \
+        movgx_ld(W(XD), Mebp, inf_SCR01(0))
+
+#define remgn_xx() /* not portable, do not use outside */                   \
+        stack_st(Reax)                                                      \
+        stack_st(Redx)                                                      \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x00))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x00))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x00))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x00))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x02))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x02))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x02))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x02))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x04))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x04))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x04))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x04))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x06))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x06))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x06))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x06))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x08))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x08))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x08))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x08))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0A))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x0A))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0A))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0C))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x0C))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0C))                               \
+        movhx_ld(Reax, Mebp, inf_SCR01(0x0E))                               \
+        prehn_xx() /* Redx <- 0 */                                          \
+        remhn_xx() /* prep  rem */                                          \
+        divhn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        remhn_xm(Mebp, inf_SCR02(0x0E))                                     \
+        movhx_st(Reax, Mebp, inf_SCR01(0x0E))                               \
+        stack_ld(Redx)                                                      \
+        stack_ld(Reax)
 
 /******************************************************************************/
 /**** var-len **** (horizontal SIMD) with fixed-32-bit element ****************/
@@ -6669,7 +8521,7 @@ rt_si32 from_mask(rt_si32 mask)
         remcn_xx()                                                          \
         movox_ld(W(XD), Mebp, inf_SCR01(0))
 
-#endif /* RT_SIMD: 256, SVE */
+#endif /* RT_SIMD: 256, SVE, AWE */
 
 #define divcx_rr(XG, XS) /* vertical integer div, unsigned */               \
         divcx3rr(W(XG), W(XG), W(XS))
@@ -7291,7 +9143,7 @@ rt_si32 from_mask(rt_si32 mask)
         remin_xx()                                                          \
         movox_ld(W(XD), Mebp, inf_SCR01(0))
 
-#endif /* RT_SIMD: 128, SVE */
+#endif /* RT_SIMD: 128, SVE, AWE */
 
 #define divix_rr(XG, XS) /* vertical integer div, unsigned */               \
         divix3rr(W(XG), W(XG), W(XS))
@@ -10437,7 +12289,7 @@ rt_si32 from_mask(rt_si32 mask)
         remdn_xx()                                                          \
         movqx_ld(W(XD), Mebp, inf_SCR01(0))
 
-#endif /* RT_SIMD: 256, SVE */
+#endif /* RT_SIMD: 256, SVE, AWE */
 
 #define divdx_rr(XG, XS) /* vertical integer div, unsigned */               \
         divdx3rr(W(XG), W(XG), W(XS))
@@ -10947,7 +12799,7 @@ rt_si32 from_mask(rt_si32 mask)
         remjn_xx()                                                          \
         movqx_ld(W(XD), Mebp, inf_SCR01(0))
 
-#endif /* RT_SIMD: 128, SVE */
+#endif /* RT_SIMD: 128, SVE, AWE */
 
 #define divjx_rr(XG, XS) /* vertical integer div, unsigned */               \
         divjx3rr(W(XG), W(XG), W(XS))

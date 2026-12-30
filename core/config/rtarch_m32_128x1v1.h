@@ -1091,7 +1091,10 @@
     SHF(EMITW(0x7AB10002 | MXM(TmmM,    TmmM,    0x00)))                    \
         EMITW(0x78400012 | MXM(REG(XD), REG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #undef  divix_rr
 #undef  divix_ld
@@ -1113,7 +1116,7 @@
     SHF(EMITW(0x7AB10002 | MXM(TmmM,    TmmM,    0x00)))                    \
         EMITW(0x7AC00012 | MXM(REG(XD), REG(XS), TmmM))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #undef  divin_rr
 #undef  divin_ld
@@ -1135,7 +1138,7 @@
     SHF(EMITW(0x7AB10002 | MXM(TmmM,    TmmM,    0x00)))                    \
         EMITW(0x7A400012 | MXM(REG(XD), REG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #undef  remix_rr
 #undef  remix_ld
@@ -1157,7 +1160,7 @@
     SHF(EMITW(0x7AB10002 | MXM(TmmM,    TmmM,    0x00)))                    \
         EMITW(0x7BC00012 | MXM(REG(XD), REG(XS), TmmM))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #undef  remin_rr
 #undef  remin_ld

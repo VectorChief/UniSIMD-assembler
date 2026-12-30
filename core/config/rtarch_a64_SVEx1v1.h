@@ -1808,7 +1808,10 @@
         movqx_rr(W(XD), W(XS))                                              \
         mulqx_ld(W(XD), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #undef  divqx_rr
 #undef  divqx_ld
@@ -1831,7 +1834,7 @@
         movqx_rr(W(XD), W(XS))                                              \
         divqx_ld(W(XD), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #undef  divqn_rr
 #undef  divqn_ld
@@ -1854,7 +1857,7 @@
         movqx_rr(W(XD), W(XS))                                              \
         divqn_ld(W(XD), W(MT), W(DT))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #undef  remqx_rr
 #undef  remqx_ld
@@ -1883,7 +1886,7 @@
         movqx_rr(W(XD), W(XS))                                              \
         remqx_ld(W(XD), W(MT), W(DT))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #undef  remqn_rr
 #undef  remqn_ld

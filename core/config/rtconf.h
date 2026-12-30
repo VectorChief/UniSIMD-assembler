@@ -4415,7 +4415,7 @@
 #define mulox3ld(XD, XS, MT, DT)                                            \
         mulcx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divox_rr(XG, XS)                                                    \
         divcx_rr(W(XG), W(XS))
@@ -4429,7 +4429,7 @@
 #define divox3ld(XD, XS, MT, DT)                                            \
         divcx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divon_rr(XG, XS)                                                    \
         divcn_rr(W(XG), W(XS))
@@ -4443,7 +4443,7 @@
 #define divon3ld(XD, XS, MT, DT)                                            \
         divcn3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define remox_rr(XG, XS)                                                    \
         remcx_rr(W(XG), W(XS))
@@ -4457,7 +4457,7 @@
 #define remox3ld(XD, XS, MT, DT)                                            \
         remcx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define remon_rr(XG, XS)                                                    \
         remcn_rr(W(XG), W(XS))
@@ -5488,7 +5488,7 @@
 #define mulox3ld(XD, XS, MT, DT)                                            \
         mulix3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divox_rr(XG, XS)                                                    \
         divix_rr(W(XG), W(XS))
@@ -5502,7 +5502,7 @@
 #define divox3ld(XD, XS, MT, DT)                                            \
         divix3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divon_rr(XG, XS)                                                    \
         divin_rr(W(XG), W(XS))
@@ -5516,7 +5516,7 @@
 #define divon3ld(XD, XS, MT, DT)                                            \
         divin3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define remox_rr(XG, XS)                                                    \
         remix_rr(W(XG), W(XS))
@@ -5530,7 +5530,7 @@
 #define remox3ld(XD, XS, MT, DT)                                            \
         remix3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define remon_rr(XG, XS)                                                    \
         remin_rr(W(XG), W(XS))
@@ -6563,7 +6563,7 @@
 #define mulqx3ld(XD, XS, MT, DT)                                            \
         muldx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divqx_rr(XG, XS)                                                    \
         divdx_rr(W(XG), W(XS))
@@ -6577,7 +6577,7 @@
 #define divqx3ld(XD, XS, MT, DT)                                            \
         divdx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divqn_rr(XG, XS)                                                    \
         divdn_rr(W(XG), W(XS))
@@ -6591,7 +6591,7 @@
 #define divqn3ld(XD, XS, MT, DT)                                            \
         divdn3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define remqx_rr(XG, XS)                                                    \
         remdx_rr(W(XG), W(XS))
@@ -6605,7 +6605,7 @@
 #define remqx3ld(XD, XS, MT, DT)                                            \
         remdx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define remqn_rr(XG, XS)                                                    \
         remdn_rr(W(XG), W(XS))
@@ -7636,7 +7636,7 @@
 #define mulqx3ld(XD, XS, MT, DT)                                            \
         muljx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divqx_rr(XG, XS)                                                    \
         divjx_rr(W(XG), W(XS))
@@ -7650,7 +7650,7 @@
 #define divqx3ld(XD, XS, MT, DT)                                            \
         divjx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divqn_rr(XG, XS)                                                    \
         divjn_rr(W(XG), W(XS))
@@ -7664,7 +7664,7 @@
 #define divqn3ld(XD, XS, MT, DT)                                            \
         divjn3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define remqx_rr(XG, XS)                                                    \
         remjx_rr(W(XG), W(XS))
@@ -7678,7 +7678,7 @@
 #define remqx3ld(XD, XS, MT, DT)                                            \
         remjx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define remqn_rr(XG, XS)                                                    \
         remjn_rr(W(XG), W(XS))
@@ -9350,7 +9350,7 @@
 #define mulpx3ld(XD, XS, MT, DT)                                            \
         mulox3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divpx_rr(XG, XS)                                                    \
         divox_rr(W(XG), W(XS))
@@ -9364,7 +9364,7 @@
 #define divpx3ld(XD, XS, MT, DT)                                            \
         divox3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divpn_rr(XG, XS)                                                    \
         divon_rr(W(XG), W(XS))
@@ -9378,7 +9378,7 @@
 #define divpn3ld(XD, XS, MT, DT)                                            \
         divon3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define rempx_rr(XG, XS)                                                    \
         remox_rr(W(XG), W(XS))
@@ -9392,7 +9392,7 @@
 #define rempx3ld(XD, XS, MT, DT)                                            \
         remox3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define rempn_rr(XG, XS)                                                    \
         remon_rr(W(XG), W(XS))
@@ -10421,7 +10421,7 @@
 #define mulfx3ld(XD, XS, MT, DT)                                            \
         mulcx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divfx_rr(XG, XS)                                                    \
         divcx_rr(W(XG), W(XS))
@@ -10435,7 +10435,7 @@
 #define divfx3ld(XD, XS, MT, DT)                                            \
         divcx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divfn_rr(XG, XS)                                                    \
         divcn_rr(W(XG), W(XS))
@@ -10449,7 +10449,7 @@
 #define divfn3ld(XD, XS, MT, DT)                                            \
         divcn3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define remfx_rr(XG, XS)                                                    \
         remcx_rr(W(XG), W(XS))
@@ -10463,7 +10463,7 @@
 #define remfx3ld(XD, XS, MT, DT)                                            \
         remcx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define remfn_rr(XG, XS)                                                    \
         remcn_rr(W(XG), W(XS))
@@ -11492,7 +11492,7 @@
 #define mullx3ld(XD, XS, MT, DT)                                            \
         mulix3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divlx_rr(XG, XS)                                                    \
         divix_rr(W(XG), W(XS))
@@ -11506,7 +11506,7 @@
 #define divlx3ld(XD, XS, MT, DT)                                            \
         divix3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divln_rr(XG, XS)                                                    \
         divin_rr(W(XG), W(XS))
@@ -11520,7 +11520,7 @@
 #define divln3ld(XD, XS, MT, DT)                                            \
         divin3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define remlx_rr(XG, XS)                                                    \
         remix_rr(W(XG), W(XS))
@@ -11534,7 +11534,7 @@
 #define remlx3ld(XD, XS, MT, DT)                                            \
         remix3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define remln_rr(XG, XS)                                                    \
         remin_rr(W(XG), W(XS))
@@ -13455,7 +13455,7 @@
 #define mulpx3ld(XD, XS, MT, DT)                                            \
         mulqx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divpx_rr(XG, XS)                                                    \
         divqx_rr(W(XG), W(XS))
@@ -13469,7 +13469,7 @@
 #define divpx3ld(XD, XS, MT, DT)                                            \
         divqx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divpn_rr(XG, XS)                                                    \
         divqn_rr(W(XG), W(XS))
@@ -13483,7 +13483,7 @@
 #define divpn3ld(XD, XS, MT, DT)                                            \
         divqn3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define rempx_rr(XG, XS)                                                    \
         remqx_rr(W(XG), W(XS))
@@ -13497,7 +13497,7 @@
 #define rempx3ld(XD, XS, MT, DT)                                            \
         remqx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define rempn_rr(XG, XS)                                                    \
         remqn_rr(W(XG), W(XS))
@@ -14526,7 +14526,7 @@
 #define mulfx3ld(XD, XS, MT, DT)                                            \
         muldx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divfx_rr(XG, XS)                                                    \
         divdx_rr(W(XG), W(XS))
@@ -14540,7 +14540,7 @@
 #define divfx3ld(XD, XS, MT, DT)                                            \
         divdx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divfn_rr(XG, XS)                                                    \
         divdn_rr(W(XG), W(XS))
@@ -14554,7 +14554,7 @@
 #define divfn3ld(XD, XS, MT, DT)                                            \
         divdn3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define remfx_rr(XG, XS)                                                    \
         remdx_rr(W(XG), W(XS))
@@ -14568,7 +14568,7 @@
 #define remfx3ld(XD, XS, MT, DT)                                            \
         remdx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define remfn_rr(XG, XS)                                                    \
         remdn_rr(W(XG), W(XS))
@@ -15597,7 +15597,7 @@
 #define mullx3ld(XD, XS, MT, DT)                                            \
         muljx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #define divlx_rr(XG, XS)                                                    \
         divjx_rr(W(XG), W(XS))
@@ -15611,7 +15611,7 @@
 #define divlx3ld(XD, XS, MT, DT)                                            \
         divjx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #define divln_rr(XG, XS)                                                    \
         divjn_rr(W(XG), W(XS))
@@ -15625,7 +15625,7 @@
 #define divln3ld(XD, XS, MT, DT)                                            \
         divjn3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - unsigned */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #define remlx_rr(XG, XS)                                                    \
         remjx_rr(W(XG), W(XS))
@@ -15639,7 +15639,7 @@
 #define remlx3ld(XD, XS, MT, DT)                                            \
         remjx3ld(W(XD), W(XS), W(MT), W(DT))
 
-/* rem (G = G / S), (D = S / T) if (#D != #T) - signed */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #define remln_rr(XG, XS)                                                    \
         remjn_rr(W(XG), W(XS))
@@ -16820,6 +16820,59 @@
 #define shrxnZmr(MG, DG, RS)                                                \
         shrwnZmr(W(MG), W(DG), W(RS))
 
+/* rol (G = G << S | G >> 32 - S)
+ * set-flags: undefined (*_*), yes (*Z*)
+ * for maximum compatibility: shift count must be modulo elem-size */
+
+#define rolxx_rx(RG)                     /* reads Recx for shift count */   \
+        rolwx_rx(W(RG))
+
+#define rolxx_mx(MG, DG)                 /* reads Recx for shift count */   \
+        rolwx_mx(W(MG), W(DG))
+
+#define rolxx_ri(RG, IS)                                                    \
+        rolwx_ri(W(RG), W(IS))
+
+#define rolxx_mi(MG, DG, IS)                                                \
+        rolwx_mi(W(MG), W(DG), W(IS))
+
+#define rolxx_rr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolwx_rr(W(RG), W(RS))
+
+#define rolxx_ld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolwx_ld(W(RG), W(MS), W(DS))
+
+#define rolxx_st(RS, MG, DG)                                                \
+        rolwx_st(W(RS), W(MG), W(DG))
+
+#define rolxx_mr(MG, DG, RS)                                                \
+        rolwx_mr(W(MG), W(DG), W(RS))
+
+
+#define rolxxZrx(RG)                     /* reads Recx for shift count */   \
+        rolwxZrx(W(RG))
+
+#define rolxxZmx(MG, DG)                 /* reads Recx for shift count */   \
+        rolwxZmx(W(MG), W(DG))
+
+#define rolxxZri(RG, IS)                                                    \
+        rolwxZri(W(RG), W(IS))
+
+#define rolxxZmi(MG, DG, IS)                                                \
+        rolwxZmi(W(MG), W(DG), W(IS))
+
+#define rolxxZrr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolwxZrr(W(RG), W(RS))
+
+#define rolxxZld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolwxZld(W(RG), W(MS), W(DS))
+
+#define rolxxZst(RS, MG, DG)                                                \
+        rolwxZst(W(RS), W(MG), W(DG))
+
+#define rolxxZmr(MG, DG, RS)                                                \
+        rolwxZmr(W(MG), W(DG), W(RS))
+
 /* ror (G = G >> S | G << 32 - S)
  * set-flags: undefined (*_*), yes (*Z*)
  * for maximum compatibility: shift count must be modulo elem-size */
@@ -17612,6 +17665,59 @@
 
 #define shrxnZmr(MG, DG, RS)                                                \
         shrznZmr(W(MG), W(DG), W(RS))
+
+/* rol (G = G << S | G >> 64 - S)
+ * set-flags: undefined (*_*), yes (*Z*)
+ * for maximum compatibility: shift count must be modulo elem-size */
+
+#define rolxx_rx(RG)                     /* reads Recx for shift count */   \
+        rolzx_rx(W(RG))
+
+#define rolxx_mx(MG, DG)                 /* reads Recx for shift count */   \
+        rolzx_mx(W(MG), W(DG))
+
+#define rolxx_ri(RG, IS)                                                    \
+        rolzx_ri(W(RG), W(IS))
+
+#define rolxx_mi(MG, DG, IS)                                                \
+        rolzx_mi(W(MG), W(DG), W(IS))
+
+#define rolxx_rr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolzx_rr(W(RG), W(RS))
+
+#define rolxx_ld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolzx_ld(W(RG), W(MS), W(DS))
+
+#define rolxx_st(RS, MG, DG)                                                \
+        rolzx_st(W(RS), W(MG), W(DG))
+
+#define rolxx_mr(MG, DG, RS)                                                \
+        rolzx_mr(W(MG), W(DG), W(RS))
+
+
+#define rolxxZrx(RG)                     /* reads Recx for shift count */   \
+        rolzxZrx(W(RG))
+
+#define rolxxZmx(MG, DG)                 /* reads Recx for shift count */   \
+        rolzxZmx(W(MG), W(DG))
+
+#define rolxxZri(RG, IS)                                                    \
+        rolzxZri(W(RG), W(IS))
+
+#define rolxxZmi(MG, DG, IS)                                                \
+        rolzxZmi(W(MG), W(DG), W(IS))
+
+#define rolxxZrr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolzxZrr(W(RG), W(RS))
+
+#define rolxxZld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolzxZld(W(RG), W(MS), W(DS))
+
+#define rolxxZst(RS, MG, DG)                                                \
+        rolzxZst(W(RS), W(MG), W(DG))
+
+#define rolxxZmr(MG, DG, RS)                                                \
+        rolzxZmr(W(MG), W(DG), W(RS))
 
 /* ror (G = G >> S | G << 64 - S)
  * set-flags: undefined (*_*), yes (*Z*)
@@ -18408,6 +18514,59 @@
 #define shrynZmr(MG, DG, RS)                                                \
         shrwnZmr(W(MG), W(DG), W(RS))
 
+/* rol (G = G << S | G >> 32 - S)
+ * set-flags: undefined (*_*), yes (*Z*)
+ * for maximum compatibility: shift count must be modulo elem-size */
+
+#define rolyx_rx(RG)                     /* reads Recx for shift count */   \
+        rolwx_rx(W(RG))
+
+#define rolyx_mx(MG, DG)                 /* reads Recx for shift count */   \
+        rolwx_mx(W(MG), W(DG))
+
+#define rolyx_ri(RG, IS)                                                    \
+        rolwx_ri(W(RG), W(IS))
+
+#define rolyx_mi(MG, DG, IS)                                                \
+        rolwx_mi(W(MG), W(DG), W(IS))
+
+#define rolyx_rr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolwx_rr(W(RG), W(RS))
+
+#define rolyx_ld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolwx_ld(W(RG), W(MS), W(DS))
+
+#define rolyx_st(RS, MG, DG)                                                \
+        rolwx_st(W(RS), W(MG), W(DG))
+
+#define rolyx_mr(MG, DG, RS)                                                \
+        rolwx_mr(W(MG), W(DG), W(RS))
+
+
+#define rolyxZrx(RG)                     /* reads Recx for shift count */   \
+        rolwxZrx(W(RG))
+
+#define rolyxZmx(MG, DG)                 /* reads Recx for shift count */   \
+        rolwxZmx(W(MG), W(DG))
+
+#define rolyxZri(RG, IS)                                                    \
+        rolwxZri(W(RG), W(IS))
+
+#define rolyxZmi(MG, DG, IS)                                                \
+        rolwxZmi(W(MG), W(DG), W(IS))
+
+#define rolyxZrr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolwxZrr(W(RG), W(RS))
+
+#define rolyxZld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolwxZld(W(RG), W(MS), W(DS))
+
+#define rolyxZst(RS, MG, DG)                                                \
+        rolwxZst(W(RS), W(MG), W(DG))
+
+#define rolyxZmr(MG, DG, RS)                                                \
+        rolwxZmr(W(MG), W(DG), W(RS))
+
 /* ror (G = G >> S | G << 32 - S)
  * set-flags: undefined (*_*), yes (*Z*)
  * for maximum compatibility: shift count must be modulo elem-size */
@@ -19159,6 +19318,59 @@
 
 #define shrynZmr(MG, DG, RS)                                                \
         shrznZmr(W(MG), W(DG), W(RS))
+
+/* rol (G = G << S | G >> 64 - S)
+ * set-flags: undefined (*_*), yes (*Z*)
+ * for maximum compatibility: shift count must be modulo elem-size */
+
+#define rolyx_rx(RG)                     /* reads Recx for shift count */   \
+        rolzx_rx(W(RG))
+
+#define rolyx_mx(MG, DG)                 /* reads Recx for shift count */   \
+        rolzx_mx(W(MG), W(DG))
+
+#define rolyx_ri(RG, IS)                                                    \
+        rolzx_ri(W(RG), W(IS))
+
+#define rolyx_mi(MG, DG, IS)                                                \
+        rolzx_mi(W(MG), W(DG), W(IS))
+
+#define rolyx_rr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolzx_rr(W(RG), W(RS))
+
+#define rolyx_ld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolzx_ld(W(RG), W(MS), W(DS))
+
+#define rolyx_st(RS, MG, DG)                                                \
+        rolzx_st(W(RS), W(MG), W(DG))
+
+#define rolyx_mr(MG, DG, RS)                                                \
+        rolzx_mr(W(MG), W(DG), W(RS))
+
+
+#define rolyxZrx(RG)                     /* reads Recx for shift count */   \
+        rolzxZrx(W(RG))
+
+#define rolyxZmx(MG, DG)                 /* reads Recx for shift count */   \
+        rolzxZmx(W(MG), W(DG))
+
+#define rolyxZri(RG, IS)                                                    \
+        rolzxZri(W(RG), W(IS))
+
+#define rolyxZmi(MG, DG, IS)                                                \
+        rolzxZmi(W(MG), W(DG), W(IS))
+
+#define rolyxZrr(RG, RS)       /* Recx cannot be used as first operand */   \
+        rolzxZrr(W(RG), W(RS))
+
+#define rolyxZld(RG, MS, DS)   /* Recx cannot be used as first operand */   \
+        rolzxZld(W(RG), W(MS), W(DS))
+
+#define rolyxZst(RS, MG, DG)                                                \
+        rolzxZst(W(RS), W(MG), W(DG))
+
+#define rolyxZmr(MG, DG, RS)                                                \
+        rolzxZmr(W(MG), W(DG), W(RS))
 
 /* ror (G = G >> S | G << 64 - S)
  * set-flags: undefined (*_*), yes (*Z*)

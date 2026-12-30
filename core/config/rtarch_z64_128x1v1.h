@@ -934,6 +934,93 @@
         EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
         EMIT6(MXM(0xA2, REG(XD),REG(XS),   TmmM, 0x03))
 
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
+
+#undef  divjx_rr
+#undef  divjx_ld
+#undef  divjx3rr
+#undef  divjx3ld
+
+#define divjx_rr(XG, XS)                                                    \
+        divjx3rr(W(XG), W(XG), W(XS))
+
+#define divjx_ld(XG, MS, DS)                                                \
+        divjx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divjx3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),REG(XT), 0x03))
+
+#define divjx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),   TmmM, 0x03))
+
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
+
+#undef  divjn_rr
+#undef  divjn_ld
+#undef  divjn3rr
+#undef  divjn3ld
+
+#define divjn_rr(XG, XS)                                                    \
+        divjn3rr(W(XG), W(XG), W(XS))
+
+#define divjn_ld(XG, MS, DS)                                                \
+        divjn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divjn3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),REG(XT), 0x03))
+
+#define divjn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),   TmmM, 0x03))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
+
+#undef  remjx_rr
+#undef  remjx_ld
+#undef  remjx3rr
+#undef  remjx3ld
+
+#define remjx_rr(XG, XS)                                                    \
+        remjx3rr(W(XG), W(XG), W(XS))
+
+#define remjx_ld(XG, MS, DS)                                                \
+        remjx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remjx3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),REG(XT), 0x03))
+
+#define remjx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),   TmmM, 0x03))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
+
+#undef  remjn_rr
+#undef  remjn_ld
+#undef  remjn3rr
+#undef  remjn3ld
+
+#define remjn_rr(XG, XS)                                                    \
+        remjn3rr(W(XG), W(XG), W(XS))
+
+#define remjn_ld(XG, MS, DS)                                                \
+        remjn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remjn3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),REG(XT), 0x03))
+
+#define remjn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),   TmmM, 0x03))
+
 #else /* RT_Z64 >= 17 */
 
 #define muljx_rr(XG, XS)                                                    \
@@ -964,10 +1051,10 @@
         stack_ld(Recx)                                                      \
         movjx_ld(W(XD), Mebp, inf_SCR01(0))
 
-#endif /* RT_Z64 >= 17 */
-
         /* div, rem are defined in rtbase.h
          * under "COMMON SIMD INSTRUCTIONS" section */
+
+#endif /* RT_Z64 >= 17 */
 
 /* shl (G = G << S), (D = S << T) if (#D != #T) - plain, unsigned
  * for maximum compatibility: shift count must be modulo elem-size */

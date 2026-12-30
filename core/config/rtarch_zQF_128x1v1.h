@@ -785,7 +785,75 @@
         EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
         EMIT6(MXM(0xA2, REG(XD),REG(XS),   TmmM, 0x04))
 
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
+
+#define divvx_rr(XG, XS)                                                    \
+        divvx3rr(W(XG), W(XG), W(XS))
+
+#define divvx_ld(XG, MS, DS)                                                \
+        divvx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divvx3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),REG(XT), 0x04))
+
+#define divvx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB0, REG(XD),REG(XS),   TmmM, 0x04))
+
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
+
+#define divvn_rr(XG, XS)                                                    \
+        divvn3rr(W(XG), W(XG), W(XS))
+
+#define divvn_ld(XG, MS, DS)                                                \
+        divvn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define divvn3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),REG(XT), 0x04))
+
+#define divvn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB2, REG(XD),REG(XS),   TmmM, 0x04))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
+
+#define remvx_rr(XG, XS)                                                    \
+        remvx3rr(W(XG), W(XG), W(XS))
+
+#define remvx_ld(XG, MS, DS)                                                \
+        remvx3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remvx3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),REG(XT), 0x04))
+
+#define remvx3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB1, REG(XD),REG(XS),   TmmM, 0x04))
+
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
+
+#define remvn_rr(XG, XS)                                                    \
+        remvn3rr(W(XG), W(XG), W(XS))
+
+#define remvn_ld(XG, MS, DS)                                                \
+        remvn3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define remvn3rr(XD, XS, XT)                                                \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),REG(XT), 0x04))
+
+#define remvn3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    REG(MT), VAL(DT), A2(DT), EMPTY2)   \
+        EMIT6(MPM(0x06, TmmM, MOD(MT),  REG(MT), VAL(DT), B2(DT), P2(DT)))  \
+        EMIT6(MWM(0xB3, REG(XD),REG(XS),   TmmM, 0x04))
+
+#endif /* RT_Z64 >= 17 */
+
 /*****************   scalar quad-precision integer compare   ******************/
+
+#if RT_Z64 >= 17 /* only on z17 and beyond */
 
 /* min (G = G < S ? G : S), (D = S < T ? S : T) if (#D != #T), unsigned */
 

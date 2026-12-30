@@ -1842,7 +1842,10 @@
         movox_rr(W(XD), W(XS))                                              \
         mulox_ld(W(XD), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+        /* div, rem are defined in rtbase.h
+         * under "COMMON SIMD INSTRUCTIONS" section */
+
+/* div (G = G / S), (D = S / T) if (#D != #T), unsigned */
 
 #undef  divox_rr
 #undef  divox_ld
@@ -1865,7 +1868,7 @@
         movox_rr(W(XD), W(XS))                                              \
         divox_ld(W(XD), W(MT), W(DT))
 
-/* div (G = G / S), (D = S / T) if (#D != #T) */
+/* div (G = G / S), (D = S / T) if (#D != #T), signed */
 
 #undef  divon_rr
 #undef  divon_ld
@@ -1888,7 +1891,7 @@
         movox_rr(W(XD), W(XS))                                              \
         divon_ld(W(XD), W(MT), W(DT))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
 #undef  remox_rr
 #undef  remox_ld
@@ -1917,7 +1920,7 @@
         movox_rr(W(XD), W(XS))                                              \
         remox_ld(W(XD), W(MT), W(DT))
 
-/* rem (G = G % S), (D = S % T) if (#D != #T) */
+/* rem (G = G % S), (D = S % T) if (#D != #T), signed */
 
 #undef  remon_rr
 #undef  remon_ld
