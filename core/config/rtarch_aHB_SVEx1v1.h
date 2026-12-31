@@ -121,14 +121,25 @@
 /********************************   EXTERNAL   ********************************/
 /******************************************************************************/
 
+/* fidelity engine - predicated scalable byte-sized  (8-bit) subsets below */
+
 /* preliminary implementation of predicated targets: ARM-SVE and AVX-512 only
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
+
+/* predicates defined in 32-bit headers, SIMD registers in *32_128 headers */
 
 /* mov (D = S) */
 
 #define movml_rr(PD, PS)                                                    \
         orrml3rr(W(PD), W(PS), W(PS))
+
+#define truml_rx(PD) /* set to ones */                                      \
+        xorml_rr(W(PD), W(PD))                                              \
+        notml_rr(W(PD), W(PD))
+
+#define flsml_rx(PD) /* set to zero */                                      \
+        xorml_rr(W(PD), W(PD))
 
 /* and (G = G & S), (D = S & T) */
 
@@ -306,6 +317,46 @@
         EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
         EMITW(0x04102000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
         EMITW(0x04010000 | MTM(REG(XD), TmmM,    REG(PS)))
+
+/* sbr (G = S - G), (D = T - S) if (#D != #T) */
+
+#define sbrmbMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMITW(0x04030000 | MTM(REG(XG), REG(XS), REG(PS)))
+
+#define sbrmbMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A1(DS), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), F1(DS)))  \
+        EMITW(0x04030000 | MTM(REG(XG), TmmM,    REG(PS)))
+
+#define sbrmbPrr(XG, PS, XS)                                                \
+        sbrmb4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define sbrmbPld(XG, PS, MS, DS)                                            \
+        sbrmb4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define sbrmb4rr(XD, PS, XS, XT)                                            \
+        EMITW(0x04102000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04030000 | MTM(REG(XD), REG(XT), REG(PS)))
+
+#define sbrmb4ld(XD, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x04102000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04030000 | MTM(REG(XD), TmmM,    REG(PS)))
+
+#define sbrmb_rr(XG, XS)                                                    \
+        sbrmb3rr(W(XG), W(XG), W(XS))
+
+#define sbrmb_ld(XG, MS, DS)                                                \
+        sbrmb3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define sbrmb3rr(XD, XS, XT)                                                \
+        EMITW(0x04200400 | MXM(REG(XD), REG(XT), REG(XS)))
+
+#define sbrmb3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), F1(DT)))  \
+        EMITW(0x04200400 | MXM(REG(XD), TmmM, REG(XS)))
 
 /* mxx (D = mask-from-predicate S), (D = predicate-from-mask S) */
 

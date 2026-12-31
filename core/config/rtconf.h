@@ -7988,6 +7988,8 @@
 
 #if   RT_ELEMENT == 32
 
+/* fidelity engine - predicated scalable word-sized (32-bit) subsets below */
+
 /* preliminary implementation of predicated targets: ARM-SVE and AVX-512 only
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
@@ -7996,6 +7998,12 @@
 
 #define movpk_rr(PD, PS)                                                    \
         movok_rr(W(PD), W(PS))
+
+#define trupk_rx(PD) /* set to ones */                                      \
+        truok_rx(W(PD))
+
+#define flspk_rx(PD) /* set to zero */                                      \
+        flsok_rx(W(PD))
 
 /* and (G = G & S), (D = S & T) */
 
@@ -8143,6 +8151,38 @@
 #define subps4ld(XD, PS, XS, MT, DT)                                        \
         subos4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
 
+/* sbr (G = S - G), (D = T - S) if (#D != #T) */
+
+#define sbrpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        sbrosMrr(W(XG), W(PS), W(XS))
+
+#define sbrpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        sbrosMld(W(XG), W(PS), W(MS), W(DS))
+
+#define sbrpsPrr(XG, PS, XS)                                                \
+        sbrosPrr(W(XG), W(PS), W(XS))
+
+#define sbrpsPld(XG, PS, MS, DS)                                            \
+        sbrosPld(W(XG), W(PS), W(MS), W(DS))
+
+#define sbrps4rr(XD, PS, XS, XT)                                            \
+        sbros4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define sbrps4ld(XD, PS, XS, MT, DT)                                        \
+        sbros4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+#define sbrps_rr(XG, XS)                                                    \
+        sbros_rr(W(XG), W(XS))
+
+#define sbrps_ld(XG, MS, DS)                                                \
+        sbros_ld(W(XG), W(MS), W(DS))
+
+#define sbrps3rr(XD, XS, XT)                                                \
+        sbros3rr(W(XD), W(XS), W(XT))
+
+#define sbrps3ld(XD, XS, MT, DT)                                            \
+        sbros3ld(W(XD), W(XS), W(MT), W(DT))
+
 /* mul (G = G * S), (D = S * T) if (#D != #T) */
 
 #define mulpsMrr(XG, PS, XS)     /* merging-masking only */                 \
@@ -8182,6 +8222,38 @@
 
 #define divps4ld(XD, PS, XS, MT, DT)                                        \
         divos4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* dvr (G = S / G), (D = T / S) if (#D != #T) */
+
+#define dvrpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        dvrosMrr(W(XG), W(PS), W(XS))
+
+#define dvrpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        dvrosMld(W(XG), W(PS), W(MS), W(DS))
+
+#define dvrpsPrr(XG, PS, XS)                                                \
+        dvrosPrr(W(XG), W(PS), W(XS))
+
+#define dvrpsPld(XG, PS, MS, DS)                                            \
+        dvrosPld(W(XG), W(PS), W(MS), W(DS))
+
+#define dvrps4rr(XD, PS, XS, XT)                                            \
+        dvros4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define dvrps4ld(XD, PS, XS, MT, DT)                                        \
+        dvros4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+#define dvrps_rr(XG, XS)                                                    \
+        dvros_rr(W(XG), W(XS))
+
+#define dvrps_ld(XG, MS, DS)                                                \
+        dvros_ld(W(XG), W(MS), W(DS))
+
+#define dvrps3rr(XD, XS, XT)                                                \
+        dvros3rr(W(XD), W(XS), W(XT))
+
+#define dvrps3ld(XD, XS, MT, DT)                                            \
+        dvros3ld(W(XD), W(XS), W(MT), W(DT))
 
 /* sqr (D = sqrt S) */
 
@@ -8464,6 +8536,38 @@
 
 #define subpx4ld(XD, PS, XS, MT, DT)                                        \
         subox4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* sbr (G = S - G), (D = T - S) if (#D != #T) */
+
+#define sbrpxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        sbroxMrr(W(XG), W(PS), W(XS))
+
+#define sbrpxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        sbroxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define sbrpxPrr(XG, PS, XS)                                                \
+        sbroxPrr(W(XG), W(PS), W(XS))
+
+#define sbrpxPld(XG, PS, MS, DS)                                            \
+        sbroxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define sbrpx4rr(XD, PS, XS, XT)                                            \
+        sbrox4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define sbrpx4ld(XD, PS, XS, MT, DT)                                        \
+        sbrox4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+#define sbrpx_rr(XG, XS)                                                    \
+        sbrox_rr(W(XG), W(XS))
+
+#define sbrpx_ld(XG, MS, DS)                                                \
+        sbrox_ld(W(XG), W(MS), W(DS))
+
+#define sbrpx3rr(XD, XS, XT)                                                \
+        sbrox3rr(W(XD), W(XS), W(XT))
+
+#define sbrpx3ld(XD, XS, MT, DT)                                            \
+        sbrox3ld(W(XD), W(XS), W(MT), W(DT))
 
 /* mul (G = G * S), (D = S * T) if (#D != #T) */
 
@@ -12093,6 +12197,8 @@
 
 #elif RT_ELEMENT == 64
 
+/* fidelity engine - predicated scalable full-sized (64-bit) subsets below */
+
 /* preliminary implementation of predicated targets: ARM-SVE and AVX-512 only
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
@@ -12101,6 +12207,12 @@
 
 #define movpk_rr(PD, PS)                                                    \
         movqk_rr(W(PD), W(PS))
+
+#define trupk_rx(PD) /* set to ones */                                      \
+        truqk_rx(W(PD))
+
+#define flspk_rx(PD) /* set to zero */                                      \
+        flsqk_rx(W(PD))
 
 /* and (G = G & S), (D = S & T) */
 
@@ -12248,6 +12360,38 @@
 #define subps4ld(XD, PS, XS, MT, DT)                                        \
         subqs4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
 
+/* sbr (G = S - G), (D = T - S) if (#D != #T) */
+
+#define sbrpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        sbrqsMrr(W(XG), W(PS), W(XS))
+
+#define sbrpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        sbrqsMld(W(XG), W(PS), W(MS), W(DS))
+
+#define sbrpsPrr(XG, PS, XS)                                                \
+        sbrqsPrr(W(XG), W(PS), W(XS))
+
+#define sbrpsPld(XG, PS, MS, DS)                                            \
+        sbrqsPld(W(XG), W(PS), W(MS), W(DS))
+
+#define sbrps4rr(XD, PS, XS, XT)                                            \
+        sbrqs4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define sbrps4ld(XD, PS, XS, MT, DT)                                        \
+        sbrqs4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+#define sbrps_rr(XG, XS)                                                    \
+        sbrqs_rr(W(XG), W(XS))
+
+#define sbrps_ld(XG, MS, DS)                                                \
+        sbrqs_ld(W(XG), W(MS), W(DS))
+
+#define sbrps3rr(XD, XS, XT)                                                \
+        sbrqs3rr(W(XD), W(XS), W(XT))
+
+#define sbrps3ld(XD, XS, MT, DT)                                            \
+        sbrqs3ld(W(XD), W(XS), W(MT), W(DT))
+
 /* mul (G = G * S), (D = S * T) if (#D != #T) */
 
 #define mulpsMrr(XG, PS, XS)     /* merging-masking only */                 \
@@ -12287,6 +12431,38 @@
 
 #define divps4ld(XD, PS, XS, MT, DT)                                        \
         divqs4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* dvr (G = S / G), (D = T / S) if (#D != #T) */
+
+#define dvrpsMrr(XG, PS, XS)     /* merging-masking only */                 \
+        dvrqsMrr(W(XG), W(PS), W(XS))
+
+#define dvrpsMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        dvrqsMld(W(XG), W(PS), W(MS), W(DS))
+
+#define dvrpsPrr(XG, PS, XS)                                                \
+        dvrqsPrr(W(XG), W(PS), W(XS))
+
+#define dvrpsPld(XG, PS, MS, DS)                                            \
+        dvrqsPld(W(XG), W(PS), W(MS), W(DS))
+
+#define dvrps4rr(XD, PS, XS, XT)                                            \
+        dvrqs4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define dvrps4ld(XD, PS, XS, MT, DT)                                        \
+        dvrqs4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+#define dvrps_rr(XG, XS)                                                    \
+        dvrqs_rr(W(XG), W(XS))
+
+#define dvrps_ld(XG, MS, DS)                                                \
+        dvrqs_ld(W(XG), W(MS), W(DS))
+
+#define dvrps3rr(XD, XS, XT)                                                \
+        dvrqs3rr(W(XD), W(XS), W(XT))
+
+#define dvrps3ld(XD, XS, MT, DT)                                            \
+        dvrqs3ld(W(XD), W(XS), W(MT), W(DT))
 
 /* sqr (D = sqrt S) */
 
@@ -12569,6 +12745,38 @@
 
 #define subpx4ld(XD, PS, XS, MT, DT)                                        \
         subqx4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+/* sbr (G = S - G), (D = T - S) if (#D != #T) */
+
+#define sbrpxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        sbrqxMrr(W(XG), W(PS), W(XS))
+
+#define sbrpxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        sbrqxMld(W(XG), W(PS), W(MS), W(DS))
+
+#define sbrpxPrr(XG, PS, XS)                                                \
+        sbrqxPrr(W(XG), W(PS), W(XS))
+
+#define sbrpxPld(XG, PS, MS, DS)                                            \
+        sbrqxPld(W(XG), W(PS), W(MS), W(DS))
+
+#define sbrpx4rr(XD, PS, XS, XT)                                            \
+        sbrqx4rr(W(XD), W(PS), W(XS), W(XT))
+
+#define sbrpx4ld(XD, PS, XS, MT, DT)                                        \
+        sbrqx4ld(W(XD), W(PS), W(XS), W(MT), W(DT))
+
+#define sbrpx_rr(XG, XS)                                                    \
+        sbrqx_rr(W(XG), W(XS))
+
+#define sbrpx_ld(XG, MS, DS)                                                \
+        sbrqx_ld(W(XG), W(MS), W(DS))
+
+#define sbrpx3rr(XD, XS, XT)                                                \
+        sbrqx3rr(W(XD), W(XS), W(XT))
+
+#define sbrpx3ld(XD, XS, MT, DT)                                            \
+        sbrqx3ld(W(XD), W(XS), W(MT), W(DT))
 
 /* mul (G = G * S), (D = S * T) if (#D != #T) */
 

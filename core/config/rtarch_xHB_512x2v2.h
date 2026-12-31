@@ -120,24 +120,20 @@
 #if (RT_AWEX2 == 1) /* instructions below require AVX512BW (not in AVX512F) */
 
 #define ck1mx_rm(XS, MT, DT) /* not portable, do not use outside */         \
-    ADR EVX(0,       RXB(MT), REN(XS), K, 1, 1) EMITB(0x75)                 \
-        MRM(0x01,    MOD(MT), REG(MT))                                      \
-        AUX(SIB(MT), CMD(DT), EMPTY)
+        EVX(0,             3, REN(XS), K, 1, 1) EMITB(0x75)                 \
+        MRM(0x01,       0x03, 0x07)
 
 #define ck1mb_rm(XS, MT, DT) /* not portable, do not use outside */         \
-    ADR EVX(0,       RXB(MT), REN(XS), K, 1, 1) EMITB(0x74)                 \
-        MRM(0x01,    MOD(MT), REG(MT))                                      \
-        AUX(SIB(MT), CMD(DT), EMPTY)
+        EVX(0,             3, REN(XS), K, 1, 1) EMITB(0x74)                 \
+        MRM(0x01,       0x03, 0x07)
 
 #define mz1mx_ld(XD, MS, DS) /* not portable, do not use outside */         \
-    ADR EZW(RXB(XD), RXB(MS), REN(XD), K, 1, 2) EMITB(0x66)                 \
-        MRM(REG(XD), MOD(MS), REG(MS))                                      \
-        AUX(SIB(MS), CMD(DS), EMPTY)
+        EZW(RXB(XD),       3, REN(XD), K, 1, 2) EMITB(0x66)                 \
+        MRM(REG(XD),    0x03, 0x07)
 
 #define mz1mb_ld(XD, MS, DS) /* not portable, do not use outside */         \
-    ADR EZX(RXB(XD), RXB(MS), REN(XD), K, 1, 2) EMITB(0x66)                 \
-        MRM(REG(XD), MOD(MS), REG(MS))                                      \
-        AUX(SIB(MS), CMD(DS), EMPTY)
+        EZX(RXB(XD),       3, REN(XD), K, 1, 2) EMITB(0x66)                 \
+        MRM(REG(XD),    0x03, 0x07)
 
 #else  /* (RT_AWEX2 == 2) */
 
@@ -163,9 +159,13 @@
 /********************************   EXTERNAL   ********************************/
 /******************************************************************************/
 
+/* fidelity engine - predicated scalable byte-sized  (8-bit) subsets below */
+
 /* preliminary implementation of predicated targets: ARM-SVE and AVX-512 only
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
+
+/* predicates defined in 32-bit headers, SIMD registers in *32_128 headers */
 
 /* mov (D = S) */
 
@@ -174,6 +174,13 @@
         MRM(REG(PD),    0x03, REG(PS))                                      \
         VEW(0,             0,    0x00, 0, 0, 1) EMITB(0x90)                 \
         MRM(REP(PD),    0x03, REP(PS))
+
+#define truml_rx(PD) /* set to ones */                                      \
+        xorml_rr(W(PD), W(PD))                                              \
+        notml_rr(W(PD), W(PD))
+
+#define flsml_rx(PD) /* set to zero */                                      \
+        xorml_rr(W(PD), W(PD))
 
 /* and (G = G & S), (D = S & T) */
 
@@ -381,35 +388,25 @@
         notmbMrr(W(XG), W(PS), W(XG))
 
 #define notmbMrr(XD, PS, XS)     /* merging-masking only */                 \
-        annmbMld(W(XD), W(PS), W(XS), Mebp, inf_GPC07)
+        EVX(3,             3, REN(XS), K, 1, 1) EMITB(0xDF)                 \
+        MRM(0x06,       0x03, 0x07)                                         \
+        EPX(REG(PS), 0,       RXB(XD),       3, 0x00, K,3,1) EMITB(0x6F)    \
+        MRM(REG(XD),    0x03, 0x06)                                         \
+        EVX(3,             3, REM(XS), K, 1, 1) EMITB(0xDF)                 \
+        MRM(0x06,       0x03, 0x07)                                         \
+        EPX(REP(PS), 0,       RMB(XD),       3, 0x00, K,3,1) EMITB(0x6F)    \
+        MRM(REG(XD),    0x03, 0x06)
 
 #define notmbPrx(XG, PS)                                                    \
         notmbPrr(W(XG), W(PS), W(XG))
 
 #define notmbPrr(XD, PS, XS)                                                \
-        annmbPld(W(XD), W(PS), W(XS), Mebp, inf_GPC07)
-
-#define annmbMld(XD, PS, XS, MT, DT) /* not portable, do not use outside */ \
-    ADR EVX(3,       RXB(MT), REN(XS), K, 1, 1) EMITB(0xDF)                 \
-        MRM(0x06,       0x02, REG(MT))                                      \
-        AUX(SIB(MT), EMITW(VAL(DT)), EMPTY)                                 \
-        EPX(REG(PS), 0,       RXB(XD),       3, 0x00, K,3,1) EMITB(0x6F)    \
-        MRM(REG(XD),    0x03, 0x06)                                         \
-    ADR EVX(3,       RXB(MT), REM(XS), K, 1, 1) EMITB(0xDF)                 \
-        MRM(0x06,       0x02, REG(MT))                                      \
-        AUX(SIB(MT), EMITW(VZL(DT)), EMPTY)                                 \
-        EPX(REP(PS), 0,       RMB(XD),       3, 0x00, K,3,1) EMITB(0x6F)    \
-        MRM(REG(XD),    0x03, 0x06)
-
-#define annmbPld(XD, PS, XS, MT, DT) /* not portable, do not use outside */ \
-    ADR EVX(3,       RXB(MT), REN(XS), K, 1, 1) EMITB(0xDF)                 \
-        MRM(0x06,       0x02, REG(MT))                                      \
-        AUX(SIB(MT), EMITW(VAL(DT)), EMPTY)                                 \
+        EVX(3,             3, REN(XS), K, 1, 1) EMITB(0xDF)                 \
+        MRM(0x06,       0x03, 0x07)                                         \
         EPX(REG(PS), MOD(PS), RXB(XD),       3, 0x00, K,3,1) EMITB(0x6F)    \
         MRM(REG(XD),    0x03, 0x06)                                         \
-    ADR EVX(3,       RXB(MT), REM(XS), K, 1, 1) EMITB(0xDF)                 \
-        MRM(0x06,       0x02, REG(MT))                                      \
-        AUX(SIB(MT), EMITW(VZL(DT)), EMPTY)                                 \
+        EVX(3,             3, REM(XS), K, 1, 1) EMITB(0xDF)                 \
+        MRM(0x06,       0x03, 0x07)                                         \
         EPX(REP(PS), MOD(PS), RMB(XD),       3, 0x00, K,3,1) EMITB(0x6F)    \
         MRM(REG(XD),    0x03, 0x06)
 
@@ -484,6 +481,74 @@
     ADR EPX(REP(PS), MOD(PS), RMB(XD), RXB(MT), REM(XS), K,1,1) EMITB(0xF8) \
         MRM(REG(XD),    0x02, REG(MT))                                      \
         AUX(SIB(MT), EMITW(VZL(DT)), EMPTY)
+
+/* sbr (G = S - G), (D = T - S) if (#D != #T) */
+
+#define sbrmbMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EPX(REG(PS), 0,       RXB(XG), RXB(XG), REN(XS), K,1,1) EMITB(0xF8) \
+        MRM(REG(XG), MOD(XG), REG(XG))                                      \
+        EPX(REP(PS), 0,       RMB(XG), RMB(XG), REM(XS), K,1,1) EMITB(0xF8) \
+        MRM(REG(XG), MOD(XG), REG(XG))
+
+#define sbrmbMld(XG, PS, MS, DS) /* merging-masking only */                 \
+    ADR EVX(3,       RXB(MS),    0x00, K, 0, 1) EMITB(0x28)                 \
+        MRM(0x06,       0x02, REG(MS))                                      \
+        AUX(SIB(MS), EMITW(VAL(DS)), EMPTY)                                 \
+        EPX(REG(PS), 0,       RXB(XG), RXB(XG),    0x1E, K,1,1) EMITB(0xF8) \
+        MRM(REG(XG), MOD(XG), REG(XG))                                      \
+    ADR EVX(3,       RXB(MS),    0x00, K, 0, 1) EMITB(0x28)                 \
+        MRM(0x06,       0x02, REG(MS))                                      \
+        AUX(SIB(MS), EMITW(VZL(DS)), EMPTY)                                 \
+        EPX(REP(PS), 0,       RMB(XG), RMB(XG),    0x1E, K,1,1) EMITB(0xF8) \
+        MRM(REG(XG), MOD(XG), REG(XG))
+
+#define sbrmbPrr(XG, PS, XS)                                                \
+        sbrmb4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define sbrmbPld(XG, PS, MS, DS)                                            \
+        sbrmb4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define sbrmb4rr(XD, PS, XS, XT)                                            \
+        EPX(REG(PS), MOD(PS), RXB(XD), RXB(XS), REN(XT), K,1,1) EMITB(0xF8) \
+        MRM(REG(XD), MOD(XS), REG(XS))                                      \
+        EPX(REP(PS), MOD(PS), RMB(XD), RMB(XS), REM(XT), K,1,1) EMITB(0xF8) \
+        MRM(REG(XD), MOD(XS), REG(XS))
+
+#define sbrmb4ld(XD, PS, XS, MT, DT)                                        \
+    ADR EVX(3,       RXB(MT),    0x00, K, 0, 1) EMITB(0x28)                 \
+        MRM(0x06,       0x02, REG(MT))                                      \
+        AUX(SIB(MT), EMITW(VAL(DT)), EMPTY)                                 \
+        EPX(REG(PS), MOD(PS), RXB(XD), RXB(XS),    0x1E, K,1,1) EMITB(0xF8) \
+        MRM(REG(XD), MOD(XS), REG(XS))                                      \
+    ADR EVX(3,       RXB(MT),    0x00, K, 0, 1) EMITB(0x28)                 \
+        MRM(0x06,       0x02, REG(MT))                                      \
+        AUX(SIB(MT), EMITW(VZL(DT)), EMPTY)                                 \
+        EPX(REP(PS), MOD(PS), RMB(XD), RMB(XS),    0x1E, K,1,1) EMITB(0xF8) \
+        MRM(REG(XD), MOD(XS), REG(XS))
+
+#define sbrmb_rr(XG, XS)                                                    \
+        sbrmb3rr(W(XG), W(XG), W(XS))
+
+#define sbrmb_ld(XG, MS, DS)                                                \
+        sbrmb3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define sbrmb3rr(XD, XS, XT)                                                \
+        EVX(RXB(XD), RXB(XS), REN(XT), K, 1, 1) EMITB(0xF8)                 \
+        MRM(REG(XD), MOD(XS), REG(XS))                                      \
+        EVX(RMB(XD), RMB(XS), REM(XT), K, 1, 1) EMITB(0xF8)                 \
+        MRM(REG(XD), MOD(XS), REG(XS))
+
+#define sbrmb3ld(XD, XS, MT, DT)                                            \
+    ADR EVX(3,       RXB(MT),    0x00, K, 0, 1) EMITB(0x28)                 \
+        MRM(0x06,       0x02, REG(MT))                                      \
+        AUX(SIB(MT), EMITW(VAL(DT)), EMPTY)                                 \
+        EVX(RXB(XD), RXB(XS),    0x1E, K, 1, 1) EMITB(0xF8)                 \
+        MRM(REG(XD), MOD(XS), REG(XS))                                      \
+    ADR EVX(3,       RXB(MT),    0x00, K, 0, 1) EMITB(0x28)                 \
+        MRM(0x06,       0x02, REG(MT))                                      \
+        AUX(SIB(MT), EMITW(VZL(DT)), EMPTY)                                 \
+        EVX(RMB(XD), RMB(XS),    0x1E, K, 1, 1) EMITB(0xF8)                 \
+        MRM(REG(XD), MOD(XS), REG(XS))
 
 /* mxx (D = mask-from-predicate S), (D = predicate-from-mask S) */
 

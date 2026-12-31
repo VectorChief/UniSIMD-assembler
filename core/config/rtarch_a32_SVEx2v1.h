@@ -147,11 +147,13 @@
 /********************************   EXTERNAL   ********************************/
 /******************************************************************************/
 
+/* fidelity engine - predicated scalable word-sized (32-bit) subsets below */
+
 /* preliminary implementation of predicated targets: ARM-SVE and AVX-512 only
  * for regular (unpredicated) cross-compatible SIMD refer to the next section
  * use RT_RX flag defined in rtbase.h for predicated SIMD in app code-base */
 
-/* predicates   REG,  MOD,  SIB */
+/* predicates   REG,  MOD,  SIB          SIMD registers in *32_128 headers */
 
 #define X1      0x02, 0x01, EMPTY
 #define X2      0x03, 0x01, EMPTY
@@ -165,6 +167,13 @@
 
 #define movok_rr(PD, PS)                                                    \
         orrok3rr(W(PD), W(PS), W(PS))
+
+#define truok_rx(PD) /* set to ones */                                      \
+        xorok_rr(W(PD), W(PD))                                              \
+        notok_rr(W(PD), W(PD))
+
+#define flsok_rx(PD) /* set to zero */                                      \
+        xorok_rr(W(PD), W(PD))
 
 /* and (G = G & S), (D = S & T) */
 
@@ -344,6 +353,57 @@
         EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
         EMITW(0x65818000 | MTM(RYG(XD), TmmM,    REP(PS)))
 
+/* sbr (G = S - G), (D = T - S) if (#D != #T) */
+
+#define sbrosMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMITW(0x65838000 | MTM(REG(XG), REG(XS), REG(PS)))                  \
+        EMITW(0x65838000 | MTM(RYG(XG), RYG(XS), REP(PS)))
+
+#define sbrosMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A1(DS), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x65838000 | MTM(REG(XG), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VZL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x65838000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define sbrosPrr(XG, PS, XS)                                                \
+        sbros4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define sbrosPld(XG, PS, MS, DS)                                            \
+        sbros4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define sbros4rr(XD, PS, XS, XT)                                            \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65838000 | MTM(REG(XD), REG(XT), REG(PS)))                  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65838000 | MTM(RYG(XD), RYG(XT), REP(PS)))
+
+#define sbros4ld(XD, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65838000 | MTM(REG(XD), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x65838000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define sbros_rr(XG, XS)                                                    \
+        sbros3rr(W(XG), W(XG), W(XS))
+
+#define sbros_ld(XG, MS, DS)                                                \
+        sbros3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define sbros3rr(XD, XS, XT)                                                \
+        EMITW(0x65800400 | MXM(REG(XD), REG(XT), REG(XS)))                  \
+        EMITW(0x65800400 | MXM(RYG(XD), RYG(XT), RYG(XS)))
+
+#define sbros3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x65800400 | MXM(REG(XD), TmmM, REG(XS)))                     \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x65800400 | MXM(RYG(XD), TmmM, RYG(XS)))
+
 /* mul (G = G * S), (D = S * T) if (#D != #T) */
 
 #define mulosMrr(XG, PS, XS)     /* merging-masking only */                 \
@@ -411,6 +471,59 @@
         EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
         EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
         EMITW(0x658D8000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+/* dvr (G = S / G), (D = T / S) if (#D != #T) */
+
+#define dvrosMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMITW(0x658C8000 | MTM(REG(XG), REG(XS), REG(PS)))                  \
+        EMITW(0x658C8000 | MTM(RYG(XG), RYG(XS), REP(PS)))
+
+#define dvrosMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A1(DS), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x658C8000 | MTM(REG(XG), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VZL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x658C8000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define dvrosPrr(XG, PS, XS)                                                \
+        dvros4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define dvrosPld(XG, PS, MS, DS)                                            \
+        dvros4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define dvros4rr(XD, PS, XS, XT)                                            \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x658C8000 | MTM(REG(XD), REG(XT), REG(PS)))                  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x658C8000 | MTM(RYG(XD), RYG(XT), REP(PS)))
+
+#define dvros4ld(XD, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x658C8000 | MTM(REG(XD), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x658C8000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define dvros_rr(XG, XS)                                                    \
+        EMITW(0x658C8000 | MXM(REG(XG), REG(XS), 0x00))                     \
+        EMITW(0x658C8000 | MXM(RYG(XG), RYG(XS), 0x00))
+
+#define dvros_ld(XG, MS, DS)                                                \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A1(DS), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x658C8000 | MXM(REG(XG), TmmM,    0x00))                     \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VZL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x658C8000 | MXM(RYG(XG), TmmM,    0x00))
+
+#define dvros3rr(XD, XS, XT)                                                \
+        movox_rr(W(XD), W(XS))                                              \
+        dvros_rr(W(XD), W(XT))
+
+#define dvros3ld(XD, XS, MT, DT)                                            \
+        movox_rr(W(XD), W(XS))                                              \
+        dvros_ld(W(XD), W(MT), W(DT))
 
 /* sqr (D = sqrt S) */
 
@@ -956,6 +1069,57 @@
         EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
         EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
         EMITW(0x04810000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+/* sbr (G = S - G), (D = T - S) if (#D != #T) */
+
+#define sbroxMrr(XG, PS, XS)     /* merging-masking only */                 \
+        EMITW(0x04830000 | MTM(REG(XG), REG(XS), REG(PS)))                  \
+        EMITW(0x04830000 | MTM(RYG(XG), RYG(XS), REP(PS)))
+
+#define sbroxMld(XG, PS, MS, DS) /* merging-masking only */                 \
+        AUW(SIB(MS),  EMPTY,  EMPTY,    MOD(MS), VAL(DS), A1(DS), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VAL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x04830000 | MTM(REG(XG), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MS), VZL(DS), B3(DS), K1(DS)))  \
+        EMITW(0x04830000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define sbroxPrr(XG, PS, XS)                                                \
+        sbrox4rr(W(XG), W(PS), W(XG), W(XS))
+
+#define sbroxPld(XG, PS, MS, DS)                                            \
+        sbrox4ld(W(XG), W(PS), W(XG), W(MS), W(DS))
+
+#define sbrox4rr(XD, PS, XS, XT)                                            \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04830000 | MTM(REG(XD), REG(XT), REG(PS)))                  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04830000 | MTM(RYG(XD), RYG(XT), REP(PS)))
+
+#define sbrox4ld(XD, PS, XS, MT, DT)                                        \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(REG(XD), REG(XS), REG(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04830000 | MTM(REG(XD), TmmM,    REG(PS)))                  \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04902000 | MTM(RYG(XD), RYG(XS), REP(PS)) | MOD(PS) << 16)  \
+        EMITW(0x04830000 | MTM(RYG(XD), TmmM,    REP(PS)))
+
+#define sbrox_rr(XG, XS)                                                    \
+        sbrox3rr(W(XG), W(XG), W(XS))
+
+#define sbrox_ld(XG, MS, DS)                                                \
+        sbrox3ld(W(XG), W(XG), W(MS), W(DS))
+
+#define sbrox3rr(XD, XS, XT)                                                \
+        EMITW(0x04A00400 | MXM(REG(XD), REG(XT), REG(XS)))                  \
+        EMITW(0x04A00400 | MXM(RYG(XD), RYG(XT), RYG(XS)))
+
+#define sbrox3ld(XD, XS, MT, DT)                                            \
+        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04A00400 | MXM(REG(XD), TmmM, REG(XS)))                     \
+        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
+        EMITW(0x04A00400 | MXM(RYG(XD), TmmM, RYG(XS)))
 
 /* mul (G = G * S), (D = S * T) if (#D != #T) */
 
@@ -2257,25 +2421,6 @@
 #define divon3ld(XD, XS, MT, DT)                                            \
         movox_rr(W(XD), W(XS))                                              \
         divon_ld(W(XD), W(MT), W(DT))
-
-/* sbr (G = S - G), (D = T - S) if (#D != #T), not portable, local use only */
-
-#define sbrox_rr(XG, XS)                                                    \
-        sbrox3rr(W(XG), W(XG), W(XS))
-
-#define sbrox_ld(XG, MS, DS)                                                \
-        sbrox3ld(W(XG), W(XG), W(MS), W(DS))
-
-#define sbrox3rr(XD, XS, XT)                                                \
-        EMITW(0x04A00400 | MXM(REG(XD), REG(XT), REG(XS)))                  \
-        EMITW(0x04A00400 | MXM(RYG(XD), RYG(XT), RYG(XS)))
-
-#define sbrox3ld(XD, XS, MT, DT)                                            \
-        AUW(SIB(MT),  EMPTY,  EMPTY,    MOD(MT), VAL(DT), A1(DT), EMPTY2)   \
-        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VAL(DT), B3(DT), K1(DT)))  \
-        EMITW(0x04A00400 | MXM(REG(XD), TmmM, REG(XS)))                     \
-        EMITW(0x85804000 | MPM(TmmM,    MOD(MT), VZL(DT), B3(DT), K1(DT)))  \
-        EMITW(0x04A00400 | MXM(RYG(XD), TmmM, RYG(XS)))
 
 /* rem (G = G % S), (D = S % T) if (#D != #T), unsigned */
 
